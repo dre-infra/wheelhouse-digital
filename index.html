@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheelhouse Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0c1612);--card:light-dark(#fff,#13221c);--ink:light-dark(#17221d,#eef3ef);--muted:light-dark(#55645b,#a3b5aa);--line:light-dark(#d5ddd7,#2b3e35);--green:#134434;--red:#b8233a;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{background:var(--green);color:#fbf6ea;padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+h1{font:clamp(34px,5vw,56px)/1.05 'Alfa Slab One',Georgia,serif;margin:0 0 10px;color:var(--gold)}
+.band p{margin:0;color:#cfe0d6;max-width:60ch}
+main{padding:32px max(5vw,16px) 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.art{background:radial-gradient(120% 90% at 50% 0%,#21704f,#0a261d);padding:20px}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.board b{background:var(--red);border-radius:4px;height:22px}
+.board i{background:linear-gradient(#21704f,#1a5a42);border-radius:4px;height:30px;font:13px/30px 'Alfa Slab One',serif;color:var(--gold);text-align:center;font-style:normal}
+.art.soon{background:var(--line);display:grid;place-items:center;min-height:142px;color:var(--muted);font-weight:800}
+.body{padding:20px;display:grid;gap:10px;flex:1;align-content:start}
+h2{margin:0;font:800 22px/1.2 Outfit,sans-serif}
+.body p{margin:0;color:var(--muted)}
+.price{font-weight:800}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{color:var(--muted);font-size:15px;margin-top:32px}
+</style>
+</head>
+<body>
+<div class="band"><div class="in">
+  <h1>Wheelhouse Digital</h1>
+  <p>Personalized games and planners for real families. Made to order, delivered digitally.</p>
+</div></div>
+<main><div class="in">
+  <div class="grid">
+    <article class="card">
+      <div class="art" aria-hidden="true"><div class="board" id="mini"></div></div>
+      <div class="body">
+        <h2>Family Trivia Night</h2>
+        <p>A custom game-show trivia board about your own family, in your colors, played on the TV.</p>
+        <p class="price">From $20</p>
+        <div class="acts"><a class="btn" href="trivia/demo/">Play the sample</a><a class="btn alt" href="trivia/">Order form</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art soon">More coming soon</div>
+      <div class="body">
+        <h2>Google Sheets planners</h2>
+        <p>Ready-to-use spreadsheet templates for planning the holidays and beyond.</p>
+      </div>
+    </article>
+  </div>
+  <footer>Questions? Message us on Etsy.</footer>
+</div></main>
+<script>
+document.getElementById('mini').innerHTML='<b></b>'.repeat(6)+[100,200,300].map(p=>('<i>'+p+'</i>').repeat(6)).join('');
+</script>
+</body>
+</html>

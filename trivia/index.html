@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Family Trivia Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly shop order sheet, calm and clear, festive only in the preview
+   IDEA: a gift order card that shows the game board being made as you fill it in
+   PICTURE: the live mini game board in the buyer's chosen colors and category names
+   COLOUR and TYPE: evergreen band, white sheet, cranberry actions, gold highlights; Alfa Slab One + Outfit
+   LAYOUT: band title, then form column with the live board sticky beside it on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0c1612);--card:light-dark(#ffffff,#13221c);--ink:light-dark(#17221d,#eef3ef);--muted:light-dark(#55645b,#a3b5aa);--line:light-dark(#d5ddd7,#2b3e35);--field:light-dark(#fbfcfb,#0f1c17);--green:#134434;--red:#b8233a;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{background:var(--green);color:#fbf6ea;padding:clamp(26px,4vw,52px) max(5vw,16px)}
+.band h1{font:clamp(30px,4.4vw,50px)/1.05 'Alfa Slab One',Georgia,serif;margin:0 0 10px;color:var(--gold);text-wrap:balance;max-width:1240px;margin-inline:auto}
+.band p{margin:0 auto;max-width:1240px;color:#cfe0d6}
+.layout{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px;display:grid;gap:24px}
+@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.side{position:sticky;top:16px;order:2}}
+form{display:grid;gap:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+h2{font:800 22px/1.2 Outfit,sans-serif;margin:0 0 4px}
+.lede{margin:0 0 16px;color:var(--muted);font-size:15px}
+.f{display:grid;gap:5px;font-weight:600;font-size:15px;margin-bottom:12px}
+.f small{font-weight:400;color:var(--muted)}
+input,textarea{font:16px Outfit,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,label.opt:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+label.opt{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;padding:14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}
+label.opt input{width:20px;height:20px;min-height:0;margin:3px 0 0;accent-color:var(--red)}
+label.opt b{font-size:17px}label.opt .pr{font-weight:800;white-space:nowrap}
+label.opt span.d{grid-column:2/-1;color:var(--muted);font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.sw button{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:600 15px Outfit,sans-serif;cursor:pointer;text-align:left}
+.sw button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.dots{display:flex;flex:none}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--card);margin-left:-6px}.dots i:first-child{margin-left:0}
+.colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.colors label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
+.colors input{width:44px;height:36px;min-height:0;padding:2px;flex:none;cursor:pointer}
+details.cat{border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.cat summary{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-weight:800;cursor:pointer;min-height:44px}
+.cnt{font-weight:600;color:var(--muted);white-space:nowrap}.cnt.full{color:#2f9e5b}
+.catbody{padding:0 16px 8px}
+.clue{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr);gap:0 10px;align-items:end}
+.pv{font:20px/44px 'Alfa Slab One',serif;color:var(--red);margin-bottom:12px}
+@media(max-width:600px){.clue{grid-template-columns:1fr}.pv{line-height:1.2;margin:8px 0 4px}}
+[hidden]{display:none!important}
+.btn{min-height:48px;padding:10px 22px;border-radius:10px;border:0;background:var(--red);color:#fff;font:800 17px Outfit,sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.msg{border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.msg.err{background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid var(--red)}
+.msg.warn{background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px solid var(--gold)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+#code{font:13px/1.4 ui-monospace,monospace;min-height:110px;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.side h3{margin:0 0 10px;font:800 15px Outfit,sans-serif;color:var(--muted)}
+.mini{--pb:#1a5a42;border-radius:16px;padding:16px;background:var(--pbg);color:var(--pbi);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.mh{font:20px/1.1 'Alfa Slab One',serif;color:var(--pa);margin:0 0 12px;text-wrap:balance}
+.mg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.mc{background:var(--pc);color:var(--pci);border-radius:6px;padding:6px 3px;font-weight:800;font-size:11px;line-height:1.15;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.mt{background:linear-gradient(180deg,var(--pbh),var(--pb));color:var(--pa);border-radius:6px;font:16px/40px 'Alfa Slab One',serif;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mteams{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mteams span{background:rgba(0,0,0,.2);border-top:3px solid var(--pc);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:800}
+.total{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.total div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:2px 0}
+.total .sum{font-weight:800;font-size:19px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Order your Family Trivia Night</h1>
+  <p>Pick your colors, add your family's questions (or let us write them), and we'll send you a private link to your game to play on the TV.</p>
+  <p style="margin-top:10px"><a href="demo/" style="color:var(--gold);font-weight:800">Play a sample game first</a></p>
+</div>
+<div class="layout">
+  <aside class="side">
+    <h3>Your board, live</h3>
+    <div class="mini" id="mini"></div>
+    <div class="total" id="total"></div>
+  </aside>
+  <form id="form" novalidate>
+    <section>
+      <h2>1. Choose your package</h2>
+      <p class="lede">You can switch anytime. Your answers are saved in this browser as you type.</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="pkg" value="diy" checked><b>Write my own</b><span class="pr">$20</span><span class="d">You write 30 questions and a final round. We build and polish the game.</span></label>
+        <label class="opt"><input type="radio" name="pkg" value="dfy"><b>Write it for me</b><span class="pr">$45</span><span class="d">Answer a short family survey. We write every question for you.</span></label>
+      </div>
+      <div class="opts" style="margin-top:10px">
+        <label class="opt"><input type="checkbox" id="addPhoto"><b>Photo round</b><span class="pr">+$10</span><span class="d">"Who's this baby?" and "Where was this?" clues. Send up to 5 photos after ordering.</span></label>
+        <label class="opt"><input type="checkbox" id="addRush"><b>Rush delivery</b><span class="pr">+$10</span><span class="d">Your game link within 24 hours.</span></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. About your game</h2>
+      <div class="two">
+        <label class="f">Your name<input id="cname" autocomplete="name"></label>
+        <label class="f">Etsy username or email<small>So we can send your game link.</small><input id="creach" autocomplete="email"></label>
+      </div>
+      <div class="two">
+        <label class="f">Game title<input id="gtitle" maxlength="60" placeholder="The Johnson Family Trivia Night"></label>
+        <label class="f">When are you playing?<input id="cdate" type="date"></label>
+      </div>
+      <p class="f" style="margin-bottom:6px">Team names <small>At least 2, up to 4.</small></p>
+      <div class="two">
+        <input id="team0" maxlength="24" placeholder="Team 1" aria-label="Team 1" style="margin-bottom:10px">
+        <input id="team1" maxlength="24" placeholder="Team 2" aria-label="Team 2" style="margin-bottom:10px">
+        <input id="team2" maxlength="24" placeholder="Team 3 (optional)" aria-label="Team 3" style="margin-bottom:10px">
+        <input id="team3" maxlength="24" placeholder="Team 4 (optional)" aria-label="Team 4" style="margin-bottom:10px">
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Pick your colors</h2>
+      <p class="lede">Start from a set, or choose your own three colors. The board beside the form updates as you go.</p>
+      <div class="sw" id="presets"></div>
+      <div class="colors">
+        <label><input type="color" id="colB" value="#1a5a42">Board</label>
+        <label><input type="color" id="colC" value="#b8233a">Category headers</label>
+        <label><input type="color" id="colA" value="#f2c14e">Point values</label>
+      </div>
+    </section>
+
+    <section id="diy">
+      <h2>4. Your questions</h2>
+      <p class="lede">Six categories, five questions each. Make the 100s easy and the 500s hard. Inside jokes work great.</p>
+      <div id="cats"></div>
+      <details class="cat" open>
+        <summary><span>Final round</span><span class="cnt" id="cntF">0/3</span></summary>
+        <div class="catbody">
+          <label class="f">Category<input id="fcat" maxlength="40" placeholder="Family History"></label>
+          <label class="f">Question<input id="fq" maxlength="200" placeholder="In what city did Grandma and Grandpa meet?"></label>
+          <label class="f">Answer<input id="fa" maxlength="100"></label>
+        </div>
+      </details>
+    </section>
+
+    <section id="dfy" hidden>
+      <h2>4. Tell us about your family</h2>
+      <p class="lede">The more detail, the funnier the game. Short notes are fine. Answer what you can.</p>
+      <div id="survey"></div>
+    </section>
+
+    <section>
+      <h2>5. Finish your order</h2>
+      <label class="f">Anything else we should know?<textarea id="notes" placeholder="Ages of the youngest players, things to avoid, a surprise you want in the final round..."></textarea></label>
+      <div id="msgs"></div>
+      <button class="btn" type="submit">Create my order code</button>
+      <div id="out" hidden>
+        <p style="margin:18px 0 6px"><b>Last step:</b> copy this code and paste it in a message to us on Etsy, with your order number. We'll reply with your game link.</p>
+        <textarea id="code" readonly aria-label="Your order code"></textarea>
+        <div class="row"><button class="btn" type="button" id="copy">Copy code</button><span id="copied" role="status"></span></div>
+      </div>
+    </section>
+  </form>
+</div>
+<script>
+{
+const PRICES = { diy: 20, dfy: 45, photo: 10, rush: 10 };
+const POINTS = [100, 200, 300, 400, 500];
+const EX = ["Grandma's Kitchen", "Dad's Greatest Hits", "Road Trips", "Who Said It?", "The Kids", "Holiday Traditions"];
+const PRESETS = [
+  { id: 'evergreen', name: 'Evergreen', b: '#1a5a42', c: '#b8233a', a: '#f2c14e' },
+  { id: 'candy', name: 'Candy cane', b: '#a3182f', c: '#f6f1e7', a: '#ffffff' },
+  { id: 'frost', name: 'Winter frost', b: '#1e4f8a', c: '#cfe3f7', a: '#ffffff' },
+  { id: 'midnight', name: 'Midnight gold', b: '#1c1f3b', c: '#7b5a17', a: '#e9c46a' },
+  { id: 'ginger', name: 'Gingerbread', b: '#6b3f26', c: '#d9a066', a: '#fff3dc' },
+  { id: 'lights', name: 'Festival of lights', b: '#1d3f8f', c: '#e9eef8', a: '#9cc3ff' }
+];
+const SURVEY = [
+  "Who's playing? List names and how everyone is related.",
+  "Funniest family stories, the ones that always come up.",
+  "Catchphrases or things people always say, and who says them.",
+  "Holiday traditions and family rituals.",
+  "Memorable trips, vacations or travel disasters.",
+  "Pets, past and present, and their quirks.",
+  "Each person's favorite food, show, team or hobby.",
+  "Anything off-limits? Topics or people to keep out of the game."
+];
+const $ = s => document.querySelector(s), byId = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const v = id => { const e = byId(id); return e ? e.value.trim() : ''; };
+const hx = h => { h = String(h || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(h) ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) : [0, 0, 0]; };
+const mix = (c, to, a) => '#' + c.map((x, i) => Math.round(x + (to[i] - x) * a).toString(16).padStart(2, '0')).join('');
+const lum = c => { const [r, g, b] = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const inkOn = c => lum(c) > .4 ? '#1f1a12' : '#fbf6ea';
+let preset = 'evergreen';
+
+byId('cats').innerHTML = EX.map((ex, i) => `<details class="cat"${i === 0 ? ' open' : ''}>
+  <summary><span id="sum${i}">Category ${i + 1}</span><span class="cnt" id="cnt${i}">0/5</span></summary>
+  <div class="catbody"><label class="f">Category name<input id="c${i}n" maxlength="40" placeholder="${esc(ex)}"></label>
+  ${POINTS.map((p, r) => `<div class="clue"><span class="pv">${p}</span>
+    <label class="f">Question<input id="c${i}q${r}" maxlength="200"></label>
+    <label class="f">Answer<input id="c${i}a${r}" maxlength="100"></label></div>`).join('')}</div></details>`).join('');
+byId('survey').innerHTML = SURVEY.map((q, i) => `<label class="f">${esc(q)}<textarea id="s${i}"></textarea></label>`).join('');
+byId('presets').innerHTML = PRESETS.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === preset}">
+  <span class="dots"><i style="background:${p.b}"></i><i style="background:${p.c}"></i><i style="background:${p.a}"></i></span>${esc(p.name)}</button>`).join('');
+
+const pkg = () => document.querySelector('[name=pkg]:checked').value;
+
+function render() {
+  const d = pkg() === 'diy';
+  byId('diy').hidden = !d; byId('dfy').hidden = d;
+  // live board
+  const B = hx(v('colB')), C = hx(v('colC')), A = v('colA'), m = byId('mini'), st = m.style;
+  const light = lum(B) > .4;
+  st.setProperty('--pb', v('colB')); st.setProperty('--pbh', mix(B, [255, 255, 255], .12));
+  st.setProperty('--pbg', light ? mix(B, [255, 255, 255], .35) : mix(B, [0, 0, 0], .45));
+  st.setProperty('--pbi', inkOn(B)); st.setProperty('--pc', v('colC')); st.setProperty('--pci', inkOn(C)); st.setProperty('--pa', A);
+  const names = EX.map((ex, i) => (d && v(`c${i}n`)) || ex);
+  const teams = [0, 1, 2, 3].map(i => v('team' + i)).filter(Boolean);
+  m.innerHTML = `<p class="mh">${esc(v('gtitle') || 'Your Family Trivia Night')}</p>
+    <div class="mg">${names.map(n => `<div class="mc">${esc(n)}</div>`).join('')}${[100, 200, 300].map(p => names.map(() => `<div class="mt">${p}</div>`).join('')).join('')}</div>
+    <div class="mteams">${(teams.length ? teams : ['Team 1', 'Team 2']).map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
+  // counts
+  EX.forEach((ex, i) => {
+    const n = POINTS.filter((p, r) => v(`c${i}q${r}`) && v(`c${i}a${r}`)).length, el = byId('cnt' + i);
+    el.textContent = n + '/5'; el.classList.toggle('full', n === 5);
+    byId('sum' + i).textContent = v(`c${i}n`) || `Category ${i + 1}`;
+  });
+  const nf = ['fcat', 'fq', 'fa'].filter(v).length, cf = byId('cntF');
+  cf.textContent = nf + '/3'; cf.classList.toggle('full', nf === 3);
+  // total
+  const lines = [[d ? 'Write my own' : 'Write it for me', PRICES[pkg()]]];
+  if (byId('addPhoto').checked) lines.push(['Photo round', PRICES.photo]);
+  if (byId('addRush').checked) lines.push(['Rush delivery', PRICES.rush]);
+  const sum = lines.reduce((a, l) => a + l[1], 0);
+  byId('total').innerHTML = lines.map(l => `<div><span>${l[0]}</span><span>$${l[1]}</span></div>`).join('') +
+    `<div class="sum"><span>Total</span><span>$${sum}</span></div><p class="note">You pay on Etsy. This form just collects your game details.</p>`;
+}
+
+const KEY = 'ftn-order-draft';
+function saveDraft() {
+  const vals = {};
+  document.querySelectorAll('#form input[id], #form textarea[id]').forEach(e => { if (e.id !== 'code') vals[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify({ vals, pkg: pkg(), preset })); } catch (e) {}
+}
+function loadDraft() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!d || !d.vals) return;
+  Object.entries(d.vals).forEach(([id, val]) => { const e = byId(id); if (!e) return; if (e.type === 'checkbox') e.checked = !!val; else e.value = val; });
+  const r = document.querySelector(`[name=pkg][value="${d.pkg}"]`); if (r) r.checked = true;
+  if (d.preset) setPreset(d.preset, false);
+}
+function setPreset(id, apply) {
+  preset = id;
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === id)));
+  const p = PRESETS.find(x => x.id === id);
+  if (p && apply !== false) { byId('colB').value = p.b; byId('colC').value = p.c; byId('colA').value = p.a; }
+}
+
+function collect() {
+  const d = pkg() === 'diy';
+  return {
+    v: 1, pkg: pkg(), addons: { photo: byId('addPhoto').checked, rush: byId('addRush').checked },
+    contact: { name: v('cname'), reach: v('creach'), date: v('cdate') },
+    title: v('gtitle'), teams: [0, 1, 2, 3].map(i => v('team' + i)).filter(Boolean),
+    theme: { preset, board: v('colB'), category: v('colC'), accent: v('colA') },
+    categories: d ? EX.map((ex, i) => ({ name: v(`c${i}n`), clues: POINTS.map((p, r) => ({ q: v(`c${i}q${r}`), a: v(`c${i}a${r}`) })) })) : [],
+    final: d ? { category: v('fcat'), q: v('fq'), a: v('fa') } : null,
+    survey: d ? [] : SURVEY.map((q, i) => ({ q, a: v('s' + i) })),
+    notes: v('notes')
+  };
+}
+function encode(o) {
+  const bytes = new TextEncoder().encode(JSON.stringify(o));
+  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return 'FTN1-' + btoa(bin);
+}
+
+byId('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const o = collect(), err = [], warn = [];
+  if (!o.contact.name) err.push('Your name');
+  if (!o.contact.reach) err.push('Your Etsy username or email');
+  if (!o.title) err.push('A game title');
+  if (o.teams.length < 2) err.push('At least 2 team names');
+  if (o.pkg === 'diy') {
+    const missingCats = o.categories.filter(c => !c.name).length;
+    const missingClues = o.categories.reduce((a, c) => a + c.clues.filter(x => !x.q || !x.a).length, 0);
+    if (missingCats) warn.push(`${missingCats} category name${missingCats > 1 ? 's are' : ' is'} blank`);
+    if (missingClues) warn.push(`${missingClues} of 30 questions are missing a question or answer`);
+    if (!o.final.q || !o.final.a) warn.push('The final round is not finished');
+  } else {
+    const filled = o.survey.filter(s => s.a).length;
+    if (!o.survey[0].a) err.push("Who's playing (first survey question)");
+    else if (filled < 3) warn.push('Only a few survey answers so far. More detail makes funnier questions');
+  }
+  const out = byId('out'), msgs = byId('msgs');
+  if (err.length) {
+    msgs.innerHTML = `<div class="msg err"><b>Please add:</b><ul>${err.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    out.hidden = true; msgs.scrollIntoView({ block: 'center' }); return;
+  }
+  msgs.innerHTML = warn.length ? `<div class="msg warn"><b>Heads up:</b><ul>${warn.map(x => `<li>${esc(x)}</li>`).join('')}</ul>You can still send it. We'll message you about anything missing.</div>` : '';
+  byId('code').value = encode(o); out.hidden = false; byId('copied').textContent = '';
+  byId('code').scrollIntoView({ block: 'center' });
+});
+byId('copy').addEventListener('click', () => {
+  const t = byId('code'), done = () => { byId('copied').textContent = 'Copied. Paste it in your Etsy message.'; };
+  try { navigator.clipboard.writeText(t.value).then(done, () => { t.select(); byId('copied').textContent = 'Press Ctrl+C (or Cmd+C) to copy.'; }); }
+  catch (e) { t.select(); byId('copied').textContent = 'Press Ctrl+C (or Cmd+C) to copy.'; }
+});
+byId('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setPreset(b.dataset.p); render(); saveDraft(); });
+byId('form').addEventListener('input', e => {
+  if (['colB', 'colC', 'colA'].includes(e.target.id)) setPreset('custom', false);
+  if (e.target.id !== 'code') { byId('out').hidden = true; }
+  render(); saveDraft();
+});
+byId('form').addEventListener('change', () => { render(); saveDraft(); });
+
+loadDraft(); render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Trivia Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, warm living-room game show, readable from the couch
+   IDEA: a felt holiday game board on the TV, tiles like wrapped gift tags
+   PICTURE: the board itself fills the screen under a modest title
+   COLOUR and TYPE: evergreen felt, ivory text, gold values, cranberry accent; Alfa Slab One + Outfit
+   LAYOUT: title row, score bar, 6x5 board, full-screen clue card overlay */
+:root{color-scheme:light dark;--bg:light-dark(#134434,#0a261d);--tile:light-dark(#1a5a42,#134733);--tile-hi:light-dark(#21704f,#1a5a42);--used:light-dark(#0e3326,#071b14);--ink:#fbf6ea;--muted:#bcd5c6;--gold:#f2c14e;--red:#b8233a;--ok:#2f9e5b;--no:#a8303f;--cat-ink:#fbf6ea;--acc-ink:#2a1d00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--tile-hi),transparent 60%),var(--bg);background-color:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1500px;margin:0 auto;padding:clamp(14px,2.4vw,32px) max(3vw,14px)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+h1{font:clamp(28px,4vw,48px)/1.05 'Alfa Slab One',Georgia,serif;margin:0;text-wrap:balance;color:var(--gold)}
+.sub{margin:6px 0 0;color:var(--muted);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,[contenteditable]:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid rgba(251,246,234,.35);background:rgba(0,0,0,.18);font-weight:600;font-size:16px}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.gold{background:var(--gold);color:var(--acc-ink);border-color:var(--gold)}
+.btn.red{background:var(--red);border-color:var(--red);color:var(--cat-ink)}
+.btn.ok{background:var(--ok);border-color:var(--ok)}
+.btn.no{background:var(--no);border-color:var(--no)}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.on{outline:3px solid var(--ink);outline-offset:2px}
+kbd{font:600 12px Outfit,sans-serif;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.18);margin-left:6px}
+#scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.team{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.22);border-top:4px solid var(--red)}
+.tname{flex:1;font-weight:800;font-size:18px;border-radius:4px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts{font:clamp(22px,2.6vw,34px)/1 'Alfa Slab One',serif;color:var(--gold);white-space:nowrap}
+.pts.neg{color:#ff9aa8}
+.adj{display:flex;gap:4px}
+.adj button{width:36px;height:36px;border-radius:8px;border:1px solid rgba(251,246,234,.3);background:transparent;font-size:20px;line-height:1}
+.scroll{overflow-x:auto;padding-bottom:4px}
+#board{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(112px,1fr));gap:clamp(6px,.8vw,12px)}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(64px,8vh,92px);padding:8px;border-radius:10px;background:var(--red);color:var(--cat-ink);font-weight:800;font-size:clamp(15px,1.5vw,21px);line-height:1.15;text-wrap:balance;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 4px 0 rgba(0,0,0,.25)}
+.tile{position:relative;min-height:clamp(70px,11vh,120px);border:0;border-radius:10px;background:linear-gradient(180deg,var(--tile-hi),var(--tile));font:clamp(24px,3.2vw,48px)/1 'Alfa Slab One',serif;color:var(--gold);box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 5px 0 rgba(0,0,0,.3);transition:transform .15s}
+.tile::after{content:"";position:absolute;inset:8px;border:1.5px dashed rgba(242,193,78,.25);border-radius:6px;pointer-events:none}
+.tile:not(.used):hover{transform:translateY(-3px)}
+.tile.used{background:var(--used);box-shadow:inset 0 3px 8px rgba(0,0,0,.4);cursor:default}
+.tile.used::after{display:none}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:14px;color:var(--muted);font-size:15px}
+#ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:clamp(12px,3vw,40px);background:radial-gradient(90% 70% at 50% 40%,var(--tile-hi),var(--bg));overflow:auto}
+#ov[hidden]{display:none}
+.card{width:min(1100px,100%);text-align:center;animation:pop .28s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px;font-weight:800;font-size:clamp(16px,2vw,24px);color:var(--muted)}
+.val{color:var(--gold);font-family:'Alfa Slab One',serif}
+.bonus{display:inline-block;margin:0 0 12px;padding:6px 16px;border-radius:99px;background:var(--red);color:var(--cat-ink);font-weight:800}
+.q{font-weight:600;font-size:clamp(26px,4.4vw,60px);line-height:1.15;margin:.2em 0 .6em;text-wrap:balance}
+.q.small{font-size:clamp(24px,3.4vw,44px)}
+.pic{max-width:min(520px,100%);max-height:42vh;border-radius:12px;border:4px solid var(--ink);margin-bottom:10px}
+.ans{margin:0 auto 22px;max-width:800px;padding:14px 20px;border-radius:14px;background:var(--gold);color:var(--acc-ink)}
+.ans span{font-weight:800;font-size:14px;opacity:.75}
+.ans p{margin:2px 0 0;font-weight:800;font-size:clamp(24px,3.4vw,44px);line-height:1.15}
+.acts{display:flex;flex-direction:column;align-items:center;gap:14px}
+.award{display:grid;gap:8px;width:min(640px,100%)}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;text-align:left;padding:6px 6px 6px 14px;border-radius:12px;background:rgba(0,0,0,.2)}
+.arow span{font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{color:var(--muted);max-width:640px;margin:0 auto 16px}
+.wagers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;width:min(760px,100%);margin:0 auto 18px}
+.wagers label{display:grid;gap:6px;text-align:left;font-weight:800;padding:12px;border-radius:12px;background:rgba(0,0,0,.2)}
+.wagers small{font-weight:400;color:var(--muted)}
+.wagers input{font:600 20px Outfit,sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid rgba(251,246,234,.35);background:rgba(0,0,0,.25);color:var(--ink);width:100%}
+.win h2{font:clamp(34px,6vw,80px)/1.05 'Alfa Slab One',serif;color:var(--gold);margin:.1em 0 .4em;text-wrap:balance}
+.rank{list-style:none;padding:0;margin:0 auto 22px;width:min(520px,100%);display:grid;gap:8px}
+.rank li{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:10px;background:rgba(0,0,0,.22);font-weight:800;font-size:20px}
+.rank b{font-family:'Alfa Slab One',serif;color:var(--gold);font-weight:400}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+#snow i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:var(--ink);opacity:.8;animation:fall linear forwards}
+#snow i:nth-child(3n){background:var(--gold)}#snow i:nth-child(5n){background:#ff8a9a}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.tile{transition:none}#snow{display:none}}
+@media(max-width:600px){body{font-size:16px}.arow{grid-template-columns:1fr 1fr;padding:10px}.arow span{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">Family Trivia Night</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="tools">
+      <button class="btn red" id="finalBtn">Final round</button>
+      <button class="btn" id="soundBtn" aria-pressed="true">Sound on</button>
+      <button class="btn" id="fsBtn">Full screen</button>
+      <button class="btn" id="resetBtn">New game</button>
+    </div>
+  </header>
+  <div id="scores"></div>
+  <div class="scroll"><div id="board"></div></div>
+  <div class="foot"><span id="left"></span><span>Click a tile to open a clue. Click a team's name to rename it.</span></div>
+</div>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Clue" hidden></div>
+<div id="snow" aria-hidden="true"></div>
+<script>
+{
+// ===== GAME DATA: the only part that changes per customer =====
+const GAME = {
+  title: "The Alvarez Family Trivia Night",
+  subtitle: "Sample game with a made-up family. Every customer's version gets their own questions.",
+  teams: ["Team Tamale", "Team Eggnog", "Team Biscuit"],
+  theme: { board: "#1a5a42", category: "#b8233a", accent: "#f2c14e" },
+  points: [100, 200, 300, 400, 500],
+  categories: [
+    { name: "Grandma's Kitchen", clues: [
+      { q: "What does Grandma Lupe put on the table every Christmas Eve?", a: "Pork and green chile tamales" },
+      { q: "Which secret ingredient does Grandma swear makes her rice taste like hers?", a: "A spoonful of chicken bouillon" },
+      { q: "How many dozen tamales did the family make last year?", a: "14 dozen" },
+      { q: "Who got banned from the tamale assembly line, and why?", a: "Tío Beto, for eating the filling" },
+      { q: "What is the name of Grandma's cast-iron pan that nobody else is allowed to wash?", a: "La Negra" } ]},
+    { name: "Dad's Greatest Hits", clues: [
+      { q: "What does Dad say every time he walks into a cold room?", a: "\"Who's paying for this AC?\"" },
+      { q: "What did Dad back the minivan into in 2019?", a: "The mailbox" },
+      { q: "Dad claims he almost went pro in which sport?", a: "Bowling" },
+      { q: "What does Dad order at every single restaurant?", a: "The burger, no onions" },
+      { q: "What was Dad's very first car?", a: "A 1994 Honda Civic hatchback" } ]},
+    { name: "Family Road Trips", clues: [
+      { q: "Where did the family go for spring break last year?", a: "San Diego" },
+      { q: "Who got carsick on the way to the Grand Canyon?", a: "Mateo" },
+      { q: "Which snack is banned from the car forever?", a: "Hot Cheetos (the orange dust incident)" },
+      { q: "What did Mom leave behind at the hotel in Flagstaff?", a: "Her pillow" },
+      { q: "How many hours was the longest drive the family ever did in one day?", a: "11 hours, to Denver" } ]},
+    { name: "Who Said It?", clues: [
+      { q: "\"Biscuit didn't do it. The cat did it.\" (We don't have a cat.)", a: "Mateo" },
+      { q: "\"Five more minutes.\" Every. Single. Morning.", a: "Sofia" },
+      { q: "\"I'm not lost, I'm exploring.\"", a: "Dad" },
+      { q: "\"Put a sweater on, it's 70 degrees.\"", a: "Grandma Lupe" },
+      { q: "\"That's a tomorrow problem.\"", a: "Mom" } ]},
+    { name: "The Kids", clues: [
+      { q: "What is Sofia's favorite subject in school?", a: "Art" },
+      { q: "What did Mateo name his goldfish?", a: "Captain Nugget" },
+      { q: "Which instrument did Sofia quit after three weeks?", a: "The violin" },
+      { q: "What is Biscuit the dog most afraid of in the house?", a: "The vacuum" },
+      { q: "At age five, what did Mateo want to be when he grew up?", a: "A garbage truck driver" } ]},
+    { name: "Holiday Traditions", clues: [
+      { q: "When does the family open presents?", a: "At midnight on Christmas Eve" },
+      { q: "Who always finds the pickle ornament first?", a: "Grandpa Ray" },
+      { q: "Which movie does the family watch every Christmas Day?", a: "Elf" },
+      { q: "Who is always in charge of the lights on the house?", a: "Tío Beto" },
+      { q: "In what year did the Christmas tree fall over?", a: "2021" } ]}
+  ],
+  final: { category: "Family History", q: "In what city did Grandma Lupe and Grandpa Ray meet?", a: "El Paso, Texas, at a dance" }
+};
+// ===============================================================
+
+const P = GAME.points, $ = s => document.querySelector(s), ov = $('#ov');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'ftn:' + GAME.title;
+const fresh = () => ({ names: GAME.teams.slice(), scores: GAME.teams.map(() => 0), used: {},
+  bonus: Math.floor(Math.random() * GAME.categories.length) + '-' + (1 + Math.floor(Math.random() * (P.length - 1))) });
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !Array.isArray(S.scores) || S.scores.length !== GAME.teams.length) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+let ac = null, muted = false;
+function tone(f, t0, d, type, g) {
+  const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + t0;
+  o.type = type || 'triangle'; o.frequency.value = f;
+  v.gain.setValueAtTime(g || .16, t); v.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + d + .05);
+}
+function sfx(k) {
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.resume) ac.resume();
+    if (k === 'open') { tone(784, 0, .25); tone(1175, .08, .35); }
+    if (k === 'reveal') tone(523, 0, .45, 'sine', .12);
+    if (k === 'ok') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .3));
+    if (k === 'no') tone(150, 0, .45, 'sawtooth', .07);
+    if (k === 'win') [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, .45));
+  } catch (e) {}
+}
+
+function renderScores() {
+  $('#scores').innerHTML = S.names.map((n, i) => `<div class="team">
+    <span class="tname" contenteditable="true" spellcheck="false" data-i="${i}" aria-label="Team name">${esc(n)}</span>
+    <span class="pts${S.scores[i] < 0 ? ' neg' : ''}">${S.scores[i].toLocaleString()}</span>
+    <span class="adj"><button data-adj="${i}" data-d="-100" aria-label="Subtract 100">−</button><button data-adj="${i}" data-d="100" aria-label="Add 100">+</button></span>
+  </div>`).join('');
+}
+function renderBoard() {
+  const b = $('#board'); b.style.setProperty('--cols', GAME.categories.length);
+  b.innerHTML = GAME.categories.map(c => `<div class="cat">${esc(c.name)}</div>`).join('') +
+    P.map((p, r) => GAME.categories.map((c, ci) => {
+      const id = ci + '-' + r, u = S.used[id];
+      return `<button class="tile${u ? ' used' : ''}" data-id="${id}" aria-label="${u ? 'Already played' : esc(c.name) + ' for ' + p}"${u ? ' disabled' : ''}>${u ? '' : p}</button>`;
+    }).join('')).join('');
+  const left = P.length * GAME.categories.length - Object.keys(S.used).length;
+  $('#left').textContent = left ? `${left} clue${left > 1 ? 's' : ''} left` : 'Board cleared. Time for the final round!';
+}
+const showOv = () => { ov.hidden = false; const f = ov.querySelector('button,input'); if (f) f.focus(); };
+const hideOv = () => { ov.hidden = true; ov.innerHTML = ''; };
+
+let cur = null;
+function openClue(id) {
+  const [ci, r] = id.split('-').map(Number), c = GAME.categories[ci], clue = c.clues[r];
+  const bonus = S.bonus === id, val = P[r] * (bonus ? 2 : 1);
+  cur = { id, val, revealed: false };
+  ov.innerHTML = `<div class="card">
+    <p class="meta"><span>${esc(c.name)}</span><span class="val">${val}</span></p>
+    ${bonus ? '<p class="bonus">Bonus gift! This one is worth double.</p>' : ''}
+    ${clue.img ? `<div><img class="pic" src="${esc(clue.img)}" alt=""></div>` : ''}
+    <p class="q">${esc(clue.q)}</p>
+    <div class="ans" hidden><span>Answer</span><p>${esc(clue.a)}</p></div>
+    <div class="acts"><button class="btn gold" id="reveal">Show answer<kbd>Space</kbd></button>
+    <button class="btn" id="skip">Back to board<kbd>Esc</kbd></button></div></div>`;
+  showOv(); sfx('open');
+}
+function reveal() {
+  if (!cur || cur.final || cur.revealed) return;
+  cur.revealed = true; ov.querySelector('.ans').hidden = false;
+  ov.querySelector('.acts').innerHTML = `<div class="award">${S.names.map((n, i) => `<div class="arow"><span>${esc(n)}</span>
+    <button class="btn ok" data-ok="${i}">Got it +${cur.val}</button><button class="btn no" data-no="${i}">Missed −${cur.val}</button></div>`).join('')}</div>
+    <button class="btn" id="skip">Nobody got it, back to board</button>`;
+  ov.querySelector('button').focus(); sfx('reveal');
+}
+function closeClue() {
+  if (cur && cur.id) S.used[cur.id] = 1;
+  cur = null; save(); hideOv(); renderBoard(); renderScores();
+}
+
+function openFinal() {
+  const F = GAME.final; cur = { final: true };
+  ov.innerHTML = `<div class="card"><p class="meta"><span>Final round</span></p>
+    <p class="q small">Category: ${esc(F.category)}</p>
+    <p class="hint">Each team secretly writes down a wager, up to their current score. Teams at zero or below can wager up to ${P[P.length - 1]}.</p>
+    <div class="wagers">${S.names.map((n, i) => `<label>${esc(n)} <small>max ${maxW(i).toLocaleString()}</small>
+      <input type="number" inputmode="numeric" min="0" max="${maxW(i)}" step="100" value="0" data-w="${i}"></label>`).join('')}</div>
+    <div class="acts"><button class="btn gold" id="fq">Lock wagers and show the question</button><button class="btn" id="skip">Not yet</button></div></div>`;
+  showOv(); sfx('open');
+}
+const maxW = i => S.scores[i] > 0 ? S.scores[i] : P[P.length - 1];
+function finalQuestion() {
+  cur.w = S.names.map((n, i) => {
+    const el = ov.querySelector(`[data-w="${i}"]`), v = Math.round(Number(el && el.value) || 0);
+    return Math.max(0, Math.min(v, maxW(i)));
+  });
+  cur.res = S.names.map(() => null);
+  ov.innerHTML = `<div class="card"><p class="meta"><span>Final round</span><span>${esc(GAME.final.category)}</span></p>
+    <p class="q">${esc(GAME.final.q)}</p>
+    <div class="ans" hidden><span>Answer</span><p>${esc(GAME.final.a)}</p></div>
+    <div class="acts"><button class="btn gold" id="fa">Show answer</button></div></div>`;
+  showOv(); sfx('reveal');
+}
+function finalAnswer() {
+  ov.querySelector('.ans').hidden = false;
+  ov.querySelector('.acts').innerHTML = `<div class="award">${S.names.map((n, i) => `<div class="arow"><span>${esc(n)} · wagered ${cur.w[i].toLocaleString()}</span>
+    <button class="btn ok" data-fok="${i}">Right</button><button class="btn no" data-fno="${i}">Wrong</button></div>`).join('')}</div>
+    <button class="btn gold" id="ff">Show final scores</button>`;
+  sfx('reveal');
+}
+function finish() {
+  S.scores = S.scores.map((s, i) => s + (cur.res[i] === true ? cur.w[i] : -cur.w[i]));
+  save(); renderScores();
+  const order = S.names.map((n, i) => ({ n, s: S.scores[i] })).sort((a, b) => b.s - a.s);
+  const top = order.filter(t => t.s === order[0].s).map(t => t.n);
+  cur = { final: true, done: true };
+  ov.innerHTML = `<div class="card win"><p class="meta"><span>Final scores</span></p>
+    <h2>${esc(top.join(' & '))} ${top.length > 1 ? 'tie' : 'wins'}!</h2>
+    <ol class="rank">${order.map(t => `<li><span>${esc(t.n)}</span><b>${t.s.toLocaleString()}</b></li>`).join('')}</ol>
+    <div class="acts"><button class="btn gold" id="skip">Back to the board</button></div></div>`;
+  showOv(); sfx('win'); snow();
+}
+function snow() {
+  const box = $('#snow');
+  box.innerHTML = Array.from({ length: 70 }, () => {
+    const s = 5 + Math.random() * 8;
+    return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;--dx:${(Math.random() * 160 - 80).toFixed(0)}px;animation-duration:${(3 + Math.random() * 4).toFixed(1)}s;animation-delay:${(Math.random() * 2).toFixed(1)}s"></i>`;
+  }).join('');
+  setTimeout(() => { box.innerHTML = ''; }, 9000);
+}
+
+let resetArmed = null;
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('tile')) { if (!t.disabled) openClue(t.dataset.id); return; }
+  if (t.dataset.adj !== undefined) { const i = +t.dataset.adj; S.scores[i] += +t.dataset.d; save(); renderScores(); return; }
+  if (t.id === 'reveal') return reveal();
+  if (t.id === 'skip') { if (cur && !cur.final && !cur.revealed) { cur = null; hideOv(); } else if (cur && cur.final) { cur = null; hideOv(); } else closeClue(); return; }
+  if (t.dataset.ok !== undefined) { S.scores[+t.dataset.ok] += cur.val; sfx('ok'); closeClue(); return; }
+  if (t.dataset.no !== undefined) { S.scores[+t.dataset.no] -= cur.val; t.disabled = true; save(); renderScores(); sfx('no'); return; }
+  if (t.dataset.fok !== undefined || t.dataset.fno !== undefined) {
+    const i = +(t.dataset.fok !== undefined ? t.dataset.fok : t.dataset.fno), ok = t.dataset.fok !== undefined;
+    cur.res[i] = ok; const row = t.parentElement;
+    row.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
+    sfx(ok ? 'ok' : 'no'); return;
+  }
+  if (t.id === 'fq') return finalQuestion();
+  if (t.id === 'fa') return finalAnswer();
+  if (t.id === 'ff') return finish();
+  if (t.id === 'finalBtn') return openFinal();
+  if (t.id === 'soundBtn') { muted = !muted; t.textContent = muted ? 'Sound off' : 'Sound on'; t.setAttribute('aria-pressed', String(!muted)); return; }
+  if (t.id === 'fsBtn') {
+    try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => { t.textContent = 'Full screen blocked here'; }); }
+    catch (err) { t.textContent = 'Full screen blocked here'; }
+    return;
+  }
+  if (t.id === 'resetBtn') {
+    if (resetArmed) { clearTimeout(resetArmed); resetArmed = null; t.textContent = 'New game'; S = fresh(); save(); renderScores(); renderBoard(); return; }
+    t.textContent = 'Click again to wipe scores';
+    resetArmed = setTimeout(() => { resetArmed = null; t.textContent = 'New game'; }, 3000);
+  }
+});
+$('#scores').addEventListener('input', e => {
+  const el = e.target.closest('.tname'); if (!el) return;
+  S.names[+el.dataset.i] = el.textContent.trim() || 'Team ' + (+el.dataset.i + 1); save();
+});
+$('#scores').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.tname')) { e.preventDefault(); e.target.blur(); } });
+document.addEventListener('keydown', e => {
+  if (ov.hidden) return;
+  const typing = e.target.closest && e.target.closest('input,[contenteditable]');
+  if (e.key === 'Escape') { const s = ov.querySelector('#skip'); if (s) s.click(); }
+  else if (e.key === ' ' && !typing && cur && !cur.final && !cur.revealed) { e.preventDefault(); reveal(); }
+});
+
+function applyTheme(t) {
+  if (!t) return;
+  const hx = h => { h = String(h || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(h) ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) : null; };
+  const mix = (c, to, a) => '#' + c.map((v, i) => Math.round(v + (to[i] - v) * a).toString(16).padStart(2, '0')).join('');
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  const inkOn = c => lum(c) > .4 ? '#1f1a12' : '#fbf6ea';
+  const W = [255, 255, 255], K = [0, 0, 0], st = document.documentElement.style;
+  const b = hx(t.board), c = hx(t.category), a = hx(t.accent);
+  if (b) {
+    const light = lum(b) > .4;
+    st.setProperty('--tile', mix(b, K, 0)); st.setProperty('--tile-hi', mix(b, W, .12));
+    st.setProperty('--bg', light ? mix(b, W, .35) : mix(b, K, .45)); st.setProperty('--used', light ? mix(b, K, .15) : mix(b, K, .6));
+    st.setProperty('--ink', light ? '#1f1a12' : '#fbf6ea'); st.setProperty('--muted', light ? '#3d3a33' : '#d3e0d8');
+  }
+  if (c) { st.setProperty('--red', mix(c, K, 0)); st.setProperty('--cat-ink', inkOn(c)); }
+  if (a) { st.setProperty('--gold', mix(a, K, 0)); st.setProperty('--acc-ink', inkOn(a)); }
+}
+applyTheme(GAME.theme);
+document.title = GAME.title;
+$('#title').textContent = GAME.title;
+$('#sub').textContent = GAME.subtitle || '';
+renderScores(); renderBoard();
+}
+</script>
+</body>
+</html>
