@@ -8,60 +8,121 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+/* VOICE: friendly small shop window, festive but tidy
+   IDEA: a toy shop shelf: each product sits in its own lit box with a tiny preview of the game
+   PICTURE: four mini game previews drawn in CSS, one per card
+   COLOUR and TYPE: evergreen band, white shelf cards, cranberry actions, gold highlights; Alfa Slab One + Outfit
+   LAYOUT: band title, games grid, planners card, footer */
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0c1612);--card:light-dark(#fff,#13221c);--ink:light-dark(#17221d,#eef3ef);--muted:light-dark(#55645b,#a3b5aa);--line:light-dark(#d5ddd7,#2b3e35);--green:#134434;--red:#b8233a;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
 .band{background:var(--green);color:#fbf6ea;padding:clamp(30px,5vw,64px) max(5vw,16px)}
-.in{max-width:1100px;margin:0 auto}
+.in{max-width:1180px;margin:0 auto}
 h1{font:clamp(34px,5vw,56px)/1.05 'Alfa Slab One',Georgia,serif;margin:0 0 10px;color:var(--gold)}
-.band p{margin:0;color:#cfe0d6;max-width:60ch}
+.band p{margin:0;color:#cfe0d6;max-width:62ch}
 main{padding:32px max(5vw,16px) 64px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+h2{font:800 24px/1.2 Outfit,sans-serif;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.art{background:radial-gradient(120% 90% at 50% 0%,#21704f,#0a261d);padding:20px}
-.board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.board b{background:var(--red);border-radius:4px;height:22px}
-.board i{background:linear-gradient(#21704f,#1a5a42);border-radius:4px;height:30px;font:13px/30px 'Alfa Slab One',serif;color:var(--gold);text-align:center;font-style:normal}
-.art.soon{background:var(--line);display:grid;place-items:center;min-height:142px;color:var(--muted);font-weight:800}
-.body{padding:20px;display:grid;gap:10px;flex:1;align-content:start}
-h2{margin:0;font:800 22px/1.2 Outfit,sans-serif}
-.body p{margin:0;color:var(--muted)}
+.art{height:150px;padding:18px;display:grid;place-items:center}
+.body{padding:18px 20px 20px;display:grid;gap:8px;flex:1;align-content:start}
+.body h3{margin:0;font:800 21px/1.2 Outfit,sans-serif}
+.body p{margin:0;color:var(--muted);font-size:16px}
 .price{font-weight:800}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--gold) 28%,transparent)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-footer{color:var(--muted);font-size:15px;margin-top:32px}
+/* mini previews */
+.a-trivia{background:radial-gradient(120% 90% at 50% 0%,#21704f,#0a261d)}
+.mb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
+.mb b{background:#b8233a;border-radius:4px;height:20px}
+.mb i{background:linear-gradient(#21704f,#1a5a42);border-radius:4px;height:26px;font:12px/26px 'Alfa Slab One',serif;color:#f2c14e;text-align:center;font-style:normal}
+.a-show{background:radial-gradient(120% 90% at 50% 0%,#4a0f1b,#24080e)}
+.sb{width:100%;padding:8px;border-radius:12px;background:#560c18;box-shadow:0 0 0 4px #f4c95d;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sb i{height:24px;border-radius:6px;background:linear-gradient(#7a1424,#560c18);display:grid;place-items:center;font:800 12px Outfit,sans-serif;color:#f4c95d;font-style:normal}
+.sb i.o{background:#fff4dc;color:#2a0a10;justify-content:space-between;display:flex;align-items:center;gap:8px;padding:0 8px}
+.a-gift{background:radial-gradient(120% 90% at 50% 0%,#145560,#0b343a)}
+.dice{display:flex;gap:16px;align-items:center}
+.die{width:72px;height:72px;border-radius:16px;background:linear-gradient(145deg,#fffdf7,#efe2c8);display:grid;grid-template-columns:repeat(3,1fr);padding:12px;gap:4px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.die i{border-radius:50%}.die i.on{background:#7a1c12}
+.lr{font:22px/1.1 'Alfa Slab One',serif}.lr .l{color:#ff6f59}.lr .r{color:#ffd166}
+.a-min{background:radial-gradient(120% 90% at 50% 0%,#1b4a36,#0e2b1f)}
+.ring{width:110px;height:110px;border-radius:50%;background:conic-gradient(#e23b3b 0 75%,rgba(255,255,255,.15) 0);display:grid;place-items:center}
+.ring span{width:84px;height:84px;border-radius:50%;background:#123526;display:grid;place-items:center;font:30px/1 'Alfa Slab One',serif;color:#fffaf0}
+.a-soon{background:var(--line);color:var(--muted);font-weight:800}
+.bundle{margin:22px 0 34px;padding:18px 20px;border-radius:14px;border:2px dashed var(--red);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.bundle p{margin:0}
+footer{color:var(--muted);font-size:15px;margin-top:36px}
 </style>
 </head>
 <body>
 <div class="band"><div class="in">
   <h1>Wheelhouse Digital</h1>
-  <p>Personalized games and planners for real families. Made to order, delivered digitally.</p>
+  <p>Party games and planners for real families. Every game runs in your web browser, so there's no PowerPoint, no app and no account. Put it on the TV and play.</p>
 </div></div>
 <main><div class="in">
+  <h2>Holiday party games</h2>
+  <p class="sub">Try any demo free, right here. Instant download on Etsy.</p>
   <div class="grid">
     <article class="card">
-      <div class="art" aria-hidden="true"><div class="board" id="mini"></div></div>
+      <div class="art a-show" aria-hidden="true"><div class="sb"><i class="o"><span>ORNAMENTS</span><span>38</span></i><i>4</i><i>2</i><i>5</i><i>3</i><i>6</i></div></div>
       <div class="body">
-        <h2>Family Trivia Night</h2>
-        <p>A custom game-show trivia board about your own family, in your colors, played on the TV.</p>
+        <h3>Holiday Survey Showdown</h3>
+        <div class="tags"><span>Instant download</span><span>Ages 8+</span><span>Teams</span></div>
+        <p>Game-show survey battle: 25 holiday rounds, strikes, double points, a Lightning Round, and an editor to add your own questions.</p>
+        <p class="price">$9.99</p>
+        <div class="acts"><a class="btn" href="survey-showdown/">Play the free demo</a><a class="btn alt buy" data-key="showdown" hidden>Buy on Etsy</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art a-gift" aria-hidden="true"><div class="dice"><div class="die"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></div><div class="lr"><span class="l">← LEFT</span><br><span class="r">RIGHT →</span></div></div></div>
+      <div class="body">
+        <h3>Gift Exchange Night</h3>
+        <div class="tags"><span>Instant download</span><span>All ages</span><span>Any group size</span></div>
+        <p>Three gift swaps in one: left-right stories starring your guests (the TV can read them aloud), a big dice swap with a timer, and a White Elephant steal tracker.</p>
+        <p class="price">$7.99</p>
+        <div class="acts"><a class="btn" href="gift-exchange/">Play the free demo</a><a class="btn alt buy" data-key="giftswap" hidden>Buy on Etsy</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art a-min" aria-hidden="true"><div class="ring"><span>45</span></div></div>
+      <div class="body">
+        <h3>Holiday Minute Challenges</h3>
+        <div class="tags"><span>Instant download</span><span>Kids love it</span><span>2–6 teams</span></div>
+        <p>24 one-minute party challenges using things you already have, with a big TV countdown, team scoring, and a printable shopping list.</p>
+        <p class="price">$5.99</p>
+        <div class="acts"><a class="btn" href="minute-challenges/">Play the free demo</a><a class="btn alt buy" data-key="minute" hidden>Buy on Etsy</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art a-trivia" aria-hidden="true"><div class="mb" id="mini"></div></div>
+      <div class="body">
+        <h3>Family Trivia Night</h3>
+        <div class="tags"><span>Personalized</span><span>Made to order</span></div>
+        <p>A custom trivia board about your own family, in your colors, with your inside jokes. We build it and send you a private link.</p>
         <p class="price">From $20</p>
         <div class="acts"><a class="btn" href="trivia/demo/">Play the sample</a><a class="btn alt" href="trivia/">Order form</a></div>
       </div>
     </article>
-    <article class="card">
-      <div class="art soon">More coming soon</div>
-      <div class="body">
-        <h2>Google Sheets planners</h2>
-        <p>Ready-to-use spreadsheet templates for planning the holidays and beyond.</p>
-      </div>
-    </article>
   </div>
+  <div class="bundle"><p><b>Holiday Party Bundle:</b> Survey Showdown, Gift Exchange Night and Minute Challenges together for $16.99.</p><a class="btn buy" data-key="bundle" hidden>Get the bundle</a></div>
+
+  <h2>Google Sheets planners</h2>
+  <p class="sub">Ready-to-use spreadsheet templates for planning the holidays and beyond.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"><article class="card"><div class="art a-soon">More coming soon</div><div class="body"><h3>Planners</h3><p>Budget, gift, savings and habit planners in Google Sheets.</p></div></article></div>
   <footer>Questions? Message us on Etsy.</footer>
 </div></main>
 <script>
-document.getElementById('mini').innerHTML='<b></b>'.repeat(6)+[100,200,300].map(p=>('<i>'+p+'</i>').repeat(6)).join('');
+// Paste each Etsy listing link between the quotes to show its "Buy on Etsy" button.
+const ETSY = { showdown: "", giftswap: "", minute: "", bundle: "" };
+document.getElementById('mini').innerHTML = '<b></b>'.repeat(6) + [100, 200, 300].map(p => ('<i>' + p + '</i>').repeat(6)).join('');
+document.querySelectorAll('.buy').forEach(a => { const u = ETSY[a.dataset.key]; if (/^https:\/\//.test(u)) { a.href = u; a.hidden = false; } });
 </script>
 </body>
 </html>

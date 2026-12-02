@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holiday Survey Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud TV game show in the living room, readable from the couch
+   IDEA: a marquee board with bulb lights and flip-open answer slots
+   PICTURE: the answer board fills the screen; the question sits above it
+   COLOUR and TYPE: cranberry stage, gold bulbs, cream revealed slots; Bungee + Outfit; skins swap the palette
+   LAYOUT: top bar with scores, then one screen at a time: setup, round, lightning, finale */
+:root{--bg:#24080e;--bg2:#4a0f1b;--slot:#7a1424;--slot2:#560c18;--open:#fff4dc;--openInk:#2a0a10;--gold:#f4c95d;--ink:#fff8ec;--muted:#f0cdd3;--x:#ff4040}
+:root[data-skin=evergreen]{--bg:#071d15;--bg2:#0f3a2b;--slot:#17583f;--slot2:#0f4330;--gold:#f2c14e;--muted:#c6e0d1}
+:root[data-skin=frost]{--bg:#091b2e;--bg2:#13365a;--slot:#1f5a8f;--slot2:#164874;--gold:#dff0ff;--open:#ffffff;--openInk:#0b2238;--muted:#cfe2f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.45 Outfit,system-ui,sans-serif;background:radial-gradient(90% 70% at 50% 0%,var(--bg2),var(--bg) 70%);background-color:var(--bg);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:12px max(3vw,14px)}
+.brand{font:clamp(16px,1.8vw,22px)/1 Bungee,sans-serif;color:var(--gold)}
+.scores{display:flex;flex-wrap:wrap;gap:10px}
+.sc{display:flex;align-items:baseline;gap:10px;padding:6px 14px;border-radius:10px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.15)}
+.sc b{font-weight:800;max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc span{font:24px/1 Bungee,sans-serif;color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.2);font-weight:600}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.go{background:var(--gold);color:var(--openInk);border-color:var(--gold);font-weight:800}
+.btn.xb{background:var(--x);border-color:var(--x);font-weight:800;color:#fff}
+.btn[disabled]{opacity:.35;cursor:default}
+.screen{padding:8px max(3vw,14px) 40px;max-width:1400px;margin:0 auto}
+.screen[hidden]{display:none}
+.demo{margin:0 auto 14px;max-width:900px;text-align:center;padding:10px 16px;border-radius:10px;background:rgba(0,0,0,.3);border:1.5px dashed var(--gold);font-size:16px}
+.demo a{color:var(--gold);font-weight:800}
+h1{font:clamp(36px,6vw,84px)/1 Bungee,sans-serif;color:var(--gold);text-align:center;margin:10px 0 6px;text-shadow:0 4px 0 rgba(0,0,0,.35);text-wrap:balance}
+.tag{text-align:center;color:var(--muted);margin:0 0 24px}
+.setup{max-width:760px;margin:0 auto;display:grid;gap:14px;padding:22px;border-radius:18px;background:rgba(0,0,0,.25)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:16px}
+.f input,.f select{min-height:46px;padding:8px 12px;border-radius:9px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3)}
+.f select option{color:#111}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;font-size:16px}
+.chk input{width:22px;height:22px;accent-color:var(--gold)}
+.skins{display:flex;flex-wrap:wrap;gap:8px}
+.skins button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:9px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.2);font-weight:600;font-size:15px}
+.skins button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.skins i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.rhead{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;color:var(--muted);font-weight:800}
+.mult{color:var(--openInk);background:var(--gold);border-radius:99px;padding:0 12px}
+.q{font-weight:800;font-size:clamp(26px,3.6vw,50px);line-height:1.12;text-align:center;margin:8px auto 18px;max-width:1100px;text-wrap:balance}
+.frame{position:relative;padding:clamp(14px,2vw,26px);border-radius:22px;background:var(--slot2);
+  box-shadow:0 0 0 6px var(--gold),0 20px 50px rgba(0,0,0,.45)}
+.frame::before{content:"";position:absolute;inset:-6px;border-radius:24px;pointer-events:none;
+  background:radial-gradient(circle,#fff9 0 3px,transparent 4px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(var(--rows,4),auto);gap:clamp(8px,1vw,14px)}
+.slot{position:relative;display:flex;align-items:center;min-height:clamp(58px,9vh,92px);border-radius:12px;border:0;padding:0 16px;text-align:left;
+  background:linear-gradient(180deg,var(--slot),var(--slot2));box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 4px 0 rgba(0,0,0,.35);transition:transform .25s}
+.slot .n{margin:0 auto;display:grid;place-items:center;width:clamp(40px,4.4vw,58px);height:clamp(40px,4.4vw,58px);border-radius:50%;background:rgba(0,0,0,.35);border:3px solid var(--gold);font:clamp(18px,2.2vw,28px)/1 Bungee,sans-serif;color:var(--gold)}
+.slot.empty{opacity:.35;cursor:default}
+.slot.open{background:var(--open);color:var(--openInk);animation:flip .4s ease-out}
+.slot.open .t{flex:1;font-weight:800;font-size:clamp(18px,2.2vw,32px);line-height:1.1;text-transform:uppercase}
+.slot.open .p{font:clamp(20px,2.4vw,34px)/1 Bungee,sans-serif;background:var(--slot2);color:var(--gold);border-radius:10px;padding:8px 12px;margin-left:10px}
+.slot.missed{opacity:.75}
+@keyframes flip{from{transform:rotateX(90deg)}}
+.under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 10px}
+.strikes{display:flex;gap:8px}
+.strikes i{width:clamp(38px,4vw,54px);height:clamp(38px,4vw,54px);border-radius:10px;border:3px solid rgba(255,255,255,.25);display:grid;place-items:center;font:clamp(20px,2.6vw,34px)/1 Bungee,sans-serif;font-style:normal;color:transparent}
+.strikes i.on{border-color:var(--x);color:var(--x)}
+.bank{text-align:center}
+.bank small{display:block;font-weight:800;color:var(--muted);font-size:14px}
+.bank b{font:clamp(34px,4.6vw,64px)/1 Bungee,sans-serif;color:var(--gold)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bigx{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+.bigx span{font:min(60vw,60vh)/1 Bungee,sans-serif;color:var(--x);text-shadow:0 0 40px rgba(0,0,0,.6);animation:xpop .9s ease-out forwards}
+@keyframes xpop{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.05);opacity:1}75%{opacity:1}100%{opacity:0}}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.lp{padding:16px;border-radius:16px;background:rgba(0,0,0,.25)}
+.lp h3{margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;font-size:20px}
+.lp h3 span{font-family:Bungee,sans-serif;color:var(--gold)}
+.lrow{display:grid;gap:4px;margin-bottom:10px}
+.lrow small{color:var(--muted);font-weight:600}
+.lrow input,.lrow select{min-height:44px;padding:6px 10px;border-radius:9px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35)}
+.lrow select option{color:#111}
+.hidden-a .lrow input,.hidden-a .lrow select{color:transparent;text-shadow:none}
+.timer{text-align:center;font:clamp(60px,10vw,140px)/1 Bungee,sans-serif;color:var(--gold);margin:6px 0}
+.timer.low{color:var(--x)}
+.ltotal{text-align:center;font-weight:800;font-size:clamp(20px,2.4vw,30px);margin:14px 0}
+.ltotal b{font-family:Bungee,sans-serif;color:var(--gold)}
+.win{text-align:center}
+.win h2{font:clamp(40px,7vw,100px)/1.02 Bungee,sans-serif;color:var(--gold);margin:20px 0 14px;text-wrap:balance}
+.rank{list-style:none;padding:0;margin:0 auto 24px;max-width:560px;display:grid;gap:8px}
+.rank li{display:flex;justify-content:space-between;padding:12px 18px;border-radius:12px;background:rgba(0,0,0,.3);font-weight:800;font-size:22px}
+.rank b{font-family:Bungee,sans-serif;color:var(--gold);font-weight:400}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.panel{width:min(980px,100%);max-height:92vh;overflow:auto;background:var(--bg);border:2px solid var(--gold);border-radius:18px;padding:22px}
+.panel h2{margin:0 0 10px;font:28px/1.1 Bungee,sans-serif;color:var(--gold)}
+.panel p,.panel li{color:var(--muted)}
+.ed{border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:12px;margin-bottom:12px}
+.ed>input{width:100%;font-weight:800;min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);margin-bottom:8px}
+.ea{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:6px;margin-bottom:6px}
+.ea input{min-height:40px;padding:6px 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3)}
+textarea.code{width:100%;min-height:120px;padding:10px;border-radius:9px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);font:13px/1.4 ui-monospace,monospace}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear forwards}
+#snow i:nth-child(3n){background:var(--gold)}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}.under{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.slot.open,.bigx span{animation:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="brand">Survey Showdown</span>
+  <div class="scores" id="scores"></div>
+  <div class="tools">
+    <button class="btn" id="helpBtn">How to play</button>
+    <button class="btn" id="soundBtn" aria-pressed="true">Sound on</button>
+    <button class="btn" id="fsBtn">Full screen</button>
+  </div>
+</div>
+
+<section class="screen" id="setup">
+  <div class="demo" id="demoNote" hidden></div>
+  <h1>Holiday Survey Showdown</h1>
+  <p class="tag">We surveyed the holidays. Can your team guess the top answers?</p>
+  <div class="setup">
+    <div class="two">
+      <label class="f">Team 1<input id="t0" maxlength="22" value="The Elves"></label>
+      <label class="f">Team 2<input id="t1" maxlength="22" value="The Reindeer"></label>
+    </div>
+    <div class="two">
+      <label class="f">Rounds<select id="nRounds"></select></label>
+      <label class="f">Question order<select id="order"><option value="shuffle">Shuffle</option><option value="list">In order</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="dbl" checked>Final round counts double</label>
+    <div><p class="f" style="margin:0 0 6px">Board colors</p><div class="skins" id="skins"></div></div>
+    <div class="row">
+      <button class="btn go" id="startBtn">Start the game</button>
+      <button class="btn" id="editBtn">Edit questions</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="round" hidden>
+  <div class="rhead"><span id="rNum"></span><span class="mult" id="rMult" hidden></span></div>
+  <p class="q" id="rQ"></p>
+  <div class="frame"><div class="grid" id="board"></div></div>
+  <div class="under">
+    <div class="strikes" id="strikes" aria-label="Strikes"><i>X</i><i>X</i><i>X</i></div>
+    <div class="bank"><small>Points on the board</small><b id="bank">0</b></div>
+    <div class="ctrl" id="award"></div>
+  </div>
+  <div class="ctrl">
+    <button class="btn xb" id="strikeBtn">Strike (X)</button>
+    <button class="btn" id="revealBtn">Reveal the rest</button>
+    <button class="btn go" id="nextBtn">Next round</button>
+  </div>
+  <p class="tag" style="margin-top:14px;font-size:15px">Keys: 1–8 reveal an answer · X strike · N next round</p>
+</section>
+
+<section class="screen" id="pre" hidden>
+  <h1>Main game over</h1>
+  <div id="preScores"></div>
+  <div class="row" style="margin-top:20px">
+    <button class="btn go" id="toLight">Play the Lightning Round</button>
+    <button class="btn" id="toEnd">Show final scores</button>
+  </div>
+  <p class="tag" style="margin-top:16px">Lightning Round: two players from the winning team answer 5 quick questions while the host types what they say. Hit 200 points together to win.</p>
+</section>
+
+<section class="screen" id="light" hidden>
+  <h1 style="font-size:clamp(30px,4.4vw,60px)">Lightning Round</h1>
+  <div class="row" style="margin-bottom:10px"><label class="f" style="min-width:220px">Question set<select id="lSet"></select></label></div>
+  <div class="timer" id="timer" aria-live="polite">20</div>
+  <div class="lgrid" id="lgrid"></div>
+  <p class="ltotal" id="ltotal"></p>
+  <div class="row"><button class="btn go" id="lDone">Final scores</button></div>
+</section>
+
+<section class="screen win" id="end" hidden>
+  <h2 id="winner"></h2>
+  <ol class="rank" id="rank"></ol>
+  <div class="row"><button class="btn go" id="againBtn">Play again</button></div>
+</section>
+
+<div class="ov" id="helpOv" hidden><div class="panel">
+  <h2>How to play</h2>
+  <ol>
+    <li>Pick a host to run the laptop. Split everyone into two teams.</li>
+    <li>Each round, one player from each team buzzes in (slap the table). The first to answer gets to guess first. A top answer wins their team control of the round.</li>
+    <li>The team in control takes turns guessing. Click an answer (or press its number) when someone gets it. A wrong guess is a strike.</li>
+    <li>Three strikes and the other team gets one guess to steal every point on the board.</li>
+    <li>Click the winning team's award button to bank the points, then reveal the rest and go to the next round.</li>
+    <li>After the last round, play the Lightning Round. Player 2 leaves the room. The host starts the timer and types Player 1's answers, then clicks Reveal points and matches each one. Hide player 1, bring in Player 2, and repeat with 25 seconds.</li>
+  </ol>
+  <p>Tip: connect the laptop to the TV with HDMI or screen casting, and press Full screen.</p>
+  <div class="row"><button class="btn go" data-close>Got it</button></div>
+</div></div>
+
+<div class="ov" id="editOv" hidden><div class="panel">
+  <h2>Edit questions</h2>
+  <p>Change any question, answer or point value, or add your own family's survey. Changes save automatically in this browser.</p>
+  <div id="edList"></div>
+  <div class="row">
+    <button class="btn" id="edAdd">Add a round</button>
+    <button class="btn" id="edReset">Restore original questions</button>
+    <button class="btn go" data-close>Done</button>
+  </div>
+  <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:800">Back up or move your questions</summary>
+    <p>Copy this code to save your questions, or paste a code here and press Load.</p>
+    <textarea class="code" id="edCode" aria-label="Questions code"></textarea>
+    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn" id="edCopy">Copy code</button><button class="btn" id="edLoad">Load code</button><span id="edMsg" role="status"></span></div>
+  </details>
+</div></div>
+
+<div class="bigx" id="bigx" aria-hidden="true"></div>
+<div id="snow" aria-hidden="true"></div>
+
+<script>
+{
+const CONTENT = {"rounds": [{"q": "Name something you hang on a Christmas tree.", "a": [["Ornaments", 38], ["Lights", 24], ["Tinsel", 12], ["Star or angel topper", 10], ["Candy canes", 7], ["Garland", 5]]}, {"q": "Name one of Santa's reindeer.", "a": [["Rudolph", 41], ["Dasher", 14], ["Dancer", 10], ["Prancer", 9], ["Comet", 8], ["Blitzen", 7], ["Donner", 6], ["Cupid", 5]]}, {"q": "Name something you put on a snowman.", "a": [["Hat", 46], ["Scarf", 18], ["Carrot nose", 14], ["Coal eyes", 10], ["Stick arms", 6], ["Buttons", 4]]}], "lightning": [[{"q": "Name a color of Christmas lights.", "a": [["White", 40], ["Red", 22], ["Green", 14], ["Blue", 12], ["Multicolor", 8]]}, {"q": "Name a holiday dessert.", "a": [["Pie", 34], ["Cookies", 28], ["Cake", 14], ["Fudge", 10], ["Cheesecake", 8]]}, {"q": "Name something cold.", "a": [["Ice", 38], ["Snow", 32], ["Ice cream", 14], ["The freezer", 8], ["Winter", 5]]}, {"q": "Name a reason to leave a party early.", "a": [["Tired", 36], ["The kids", 20], ["Work tomorrow", 16], ["Bad weather", 12], ["Bored", 9]]}, {"q": "Name something with a bell.", "a": [["Sleigh", 30], ["Church", 24], ["Doorbell", 18], ["Bicycle", 12], ["Cat collar", 8]]}]]};
+const DEMO = true;
+const SHOP_URL = "https://dre-infra.github.io/wheelhouse-digital/";
+const SKINS = [["cranberry", "Cranberry", "#7a1424", "#f4c95d"], ["evergreen", "Evergreen", "#17583f", "#f2c14e"], ["frost", "Frost", "#1f5a8f", "#dff0ff"]];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('sds:' + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('sds:' + k, JSON.stringify(v)); } catch (e) {} } };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+let rounds = (!DEMO && store.get('rounds')) || clone(CONTENT.rounds);
+let skin = store.get('skin') || 'cranberry';
+const G = { teams: ['', ''], scores: [0, 0], order: [], i: 0, revealed: [], strikes: 0, bank: 0, awarded: false, mult: 1 };
+
+// ---------- sound ----------
+let ac = null, muted = false;
+function tone(f, t0, d, type, g) {
+  const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + t0;
+  o.type = type || 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(g || .16, t); v.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + d + .05);
+}
+function sfx(k) {
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume();
+    if (k === 'ding') { tone(988, 0, .5); tone(1319, .07, .6); }
+    if (k === 'buzz') { tone(110, 0, .7, 'sawtooth', .12); tone(116, 0, .7, 'square', .05); }
+    if (k === 'bank') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .3));
+    if (k === 'tick') tone(1200, 0, .06, 'square', .05);
+    if (k === 'end') { tone(330, 0, .9, 'sawtooth', .1); }
+    if (k === 'win') [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, .45));
+  } catch (e) {}
+}
+
+// ---------- screens ----------
+const show = id => { ['setup', 'round', 'pre', 'light', 'end'].forEach(s => { $('#' + s).hidden = s !== id; }); window.scrollTo(0, 0); };
+function renderScores() {
+  $('#scores').innerHTML = G.teams.map((t, i) => `<div class="sc"><b>${esc(t || 'Team ' + (i + 1))}</b><span>${G.scores[i]}</span></div>`).join('');
+}
+function applySkin() {
+  document.documentElement.dataset.skin = skin;
+  $('#skins').innerHTML = SKINS.map(s => `<button type="button" data-skin="${s[0]}" aria-pressed="${s[0] === skin}"><i style="background:${s[2]}"></i><i style="background:${s[3]}"></i>${s[1]}</button>`).join('');
+}
+function fillRoundOptions() {
+  const n = valid().length || 1, opts = [3, 5, 7, 10].filter(x => x < n).concat([n]);
+  $('#nRounds').innerHTML = opts.map(x => `<option value="${x}"${x === Math.min(5, n) ? ' selected' : ''}>${x === n ? 'All ' + n : x}</option>`).join('');
+  $('#lSet').innerHTML = CONTENT.lightning.map((s, i) => `<option value="${i}">Set ${i + 1}</option>`).join('');
+}
+
+// ---------- main game ----------
+function start() {
+  rounds = valid(); if (!rounds.length) { openEditor(); return; }
+  G.teams = [$('#t0').value.trim() || 'Team 1', $('#t1').value.trim() || 'Team 2'];
+  store.set('teams', G.teams);
+  G.scores = [0, 0];
+  const n = Math.min(+$('#nRounds').value || 5, rounds.length);
+  let idx = rounds.map((r, i) => i);
+  if ($('#order').value === 'shuffle') for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  G.order = idx.slice(0, n); G.i = 0; G.dbl = $('#dbl').checked;
+  renderScores(); loadRound(); show('round');
+}
+function loadRound() {
+  const r = rounds[G.order[G.i]], last = G.i === G.order.length - 1;
+  G.revealed = r.a.map(() => false); G.strikes = 0; G.bank = 0; G.awarded = false;
+  G.mult = G.dbl && last && G.order.length > 1 ? 2 : 1;
+  $('#rNum').textContent = `Round ${G.i + 1} of ${G.order.length}`;
+  $('#rMult').hidden = G.mult === 1; $('#rMult').textContent = 'Double points';
+  $('#rQ').textContent = r.q;
+  $('#nextBtn').textContent = last ? 'Finish main game' : 'Next round';
+  renderBoard();
+}
+function renderBoard() {
+  const r = rounds[G.order[G.i]], slots = Math.max(4, Math.min(8, r.a.length + (r.a.length % 2)));
+  $('#board').style.setProperty('--rows', Math.ceil(slots / 2));
+  let h = '';
+  for (let k = 0; k < slots; k++) {
+    const a = r.a[k];
+    if (!a) { h += `<div class="slot empty" aria-hidden="true"></div>`; continue; }
+    h += G.revealed[k]
+      ? `<div class="slot open${G.revealed[k] === 'free' ? ' missed' : ''}"><span class="t">${esc(a[0])}</span><span class="p">${a[1]}</span></div>`
+      : `<button class="slot" data-k="${k}" aria-label="Reveal answer ${k + 1}"><span class="n">${k + 1}</span></button>`;
+  }
+  $('#board').innerHTML = h;
+  $('#bank').textContent = G.bank;
+  [...$('#strikes').children].forEach((el, i) => el.classList.toggle('on', i < G.strikes));
+  $('#award').innerHTML = G.teams.map((t, i) => `<button class="btn go" data-award="${i}"${G.awarded || !G.bank ? ' disabled' : ''}>Award to ${esc(t)}</button>`).join('');
+}
+function reveal(k) {
+  const r = rounds[G.order[G.i]]; if (!r.a[k] || G.revealed[k]) return;
+  if (G.awarded) { G.revealed[k] = 'free'; } else { G.revealed[k] = true; G.bank += r.a[k][1] * G.mult; }
+  sfx('ding'); renderBoard();
+}
+function strike() {
+  G.strikes = Math.min(3, G.strikes + 1); sfx('buzz');
+  const x = $('#bigx'); x.innerHTML = '<span>' + 'X'.repeat(G.strikes) + '</span>';
+  setTimeout(() => { x.innerHTML = ''; }, 950); renderBoard();
+}
+function award(i) { if (G.awarded || !G.bank) return; G.scores[i] += G.bank; G.awarded = true; sfx('bank'); renderScores(); renderBoard(); }
+function revealRest() { rounds[G.order[G.i]].a.forEach((a, k) => { if (!G.revealed[k]) G.revealed[k] = 'free'; }); G.awarded = true; sfx('ding'); renderBoard(); }
+function next() {
+  if (G.i < G.order.length - 1) { G.i++; loadRound(); window.scrollTo(0, 0); return; }
+  $('#preScores').innerHTML = rankHtml(); show('pre');
+}
+function rankHtml() {
+  const o = G.teams.map((t, i) => ({ t, s: G.scores[i] })).sort((a, b) => b.s - a.s);
+  return `<ol class="rank">${o.map(x => `<li><span>${esc(x.t)}</span><b>${x.s}</b></li>`).join('')}</ol>`;
+}
+function finish() {
+  stopTimer();
+  const o = G.teams.map((t, i) => ({ t, s: G.scores[i] })).sort((a, b) => b.s - a.s);
+  $('#winner').textContent = o[0].s === o[1].s ? "It's a tie!" : `${o[0].t} win!`;
+  $('#rank').innerHTML = o.map(x => `<li><span>${esc(x.t)}</span><b>${x.s}</b></li>`).join('');
+  show('end'); sfx('win'); snow();
+}
+
+// ---------- lightning ----------
+let L = null, tHandle = null;
+function startLight() {
+  L = { set: +$('#lSet').value || 0, picks: [[], []], said: [[], []], shown: [false, false], hide: false };
+  renderLight(); setTimer(20); show('light');
+}
+function renderLight() {
+  const set = CONTENT.lightning[L.set];
+  $('#lgrid').innerHTML = [0, 1].map(p => `<div class="lp${p === 0 && L.hide ? ' hidden-a' : ''}">
+    <h3>Player ${p + 1}<span id="lt${p}">${L.shown[p] ? total(p) : ''}</span></h3>
+    ${set.map((q, qi) => `<div class="lrow"><small>${esc(q.q)}</small>
+      <input data-said="${p}" data-q="${qi}" value="${esc(L.said[p][qi] || '')}" placeholder="Host types what they said" aria-label="Player ${p + 1} answer ${qi + 1}">
+      ${L.shown[p] ? `<select data-p="${p}" data-q="${qi}" aria-label="Match for player ${p + 1} answer ${qi + 1}">
+        <option value="">Pick the matching answer…</option><option value="x"${L.picks[p][qi] === 'x' ? ' selected' : ''}>Not on the board (0)</option>
+        ${q.a.map((a, ai) => `<option value="${ai}"${L.picks[p][qi] === String(ai) ? ' selected' : ''}>${esc(a[0])} (${a[1]})</option>`).join('')}</select>` : ''}</div>`).join('')}
+    <div class="row">
+      <button class="btn go" data-timer="${p === 0 ? 20 : 25}">Start ${p === 0 ? 20 : 25} seconds</button>
+      ${L.shown[p] ? '' : `<button class="btn" data-lshow="${p}">Reveal points</button>`}
+      ${p === 0 ? `<button class="btn" id="lHide">${L.hide ? 'Show' : 'Hide'} player 1</button>` : ''}</div></div>`).join('');
+  updLight();
+}
+const total = p => CONTENT.lightning[L.set].reduce((s, q, qi) => { const v = L.picks[p][qi]; return s + (v && v !== 'x' ? q.a[+v][1] : 0); }, 0);
+function updLight() {
+  const t = total(0) + total(1);
+  [0, 1].forEach(p => { const el = document.getElementById('lt' + p); if (el) el.textContent = total(p); });
+  $('#ltotal').innerHTML = t >= 200 ? `Combined <b>${t}</b>: Lightning Round won!` : `Combined <b>${t}</b> of 200`;
+}
+function setTimer(s) { stopTimer(); $('#timer').textContent = s; $('#timer').classList.remove('low'); }
+function runTimer(s) {
+  setTimer(s); let left = s; sfx('tick');
+  tHandle = setInterval(() => {
+    left--; $('#timer').textContent = left; $('#timer').classList.toggle('low', left <= 5);
+    if (left <= 5 && left > 0) sfx('tick');
+    if (left <= 0) { stopTimer(); sfx('end'); }
+  }, 1000);
+}
+function stopTimer() { if (tHandle) clearInterval(tHandle); tHandle = null; }
+
+// ---------- editor ----------
+function openEditor() {
+  if (DEMO) { alertNote('The question editor is part of the full game.'); return; }
+  renderEditor(); $('#editOv').hidden = false; $('#editOv').querySelector('button,input').focus();
+}
+function renderEditor() {
+  $('#edList').innerHTML = rounds.map((r, ri) => `<div class="ed">
+    <input value="${esc(r.q)}" data-r="${ri}" data-f="q" aria-label="Question ${ri + 1}" placeholder="Name something…">
+    ${Array.from({ length: 8 }, (_, ai) => { const a = r.a[ai] || ['', '']; return `<div class="ea">
+      <input value="${esc(a[0])}" data-r="${ri}" data-a="${ai}" data-f="t" placeholder="Answer ${ai + 1}" aria-label="Round ${ri + 1} answer ${ai + 1}">
+      <input value="${esc(a[1])}" data-r="${ri}" data-a="${ai}" data-f="p" type="number" min="0" max="100" inputmode="numeric" placeholder="Pts" aria-label="Points"></div>`; }).join('')}
+    <button class="btn" data-del="${ri}">Delete this round</button></div>`).join('') || '<p>No rounds yet. Add one below.</p>';
+  $('#edCode').value = btoa(unescape(encodeURIComponent(JSON.stringify(rounds))));
+}
+function readEditor() {
+  const out = [];
+  document.querySelectorAll('#edList .ed').forEach((box, ri) => {
+    const q = box.querySelector('[data-f=q]').value.trim(), a = [];
+    for (let ai = 0; ai < 8; ai++) {
+      const t = box.querySelector(`[data-a="${ai}"][data-f=t]`).value.trim(), p = parseInt(box.querySelector(`[data-a="${ai}"][data-f=p]`).value, 10);
+      if (t) a.push([t, isNaN(p) ? 0 : Math.max(0, Math.min(999, p))]);
+    }
+    a.sort((x, y) => y[1] - x[1]);
+    out.push({ q, a });
+  });
+  return out;
+}
+const valid = () => rounds.filter(r => r.q && r.a.length);
+function saveEditor() { rounds = readEditor(); store.set('rounds', valid()); fillRoundOptions(); $('#edCode').value = btoa(unescape(encodeURIComponent(JSON.stringify(rounds)))); }
+function alertNote(t) { const n = $('#demoNote'); n.hidden = false; n.innerHTML = esc(t) + (DEMO ? ` <a href="${SHOP_URL}">Get the full game</a>` : ''); n.scrollIntoView({ block: 'center' }); }
+
+function snow() {
+  const box = $('#snow');
+  box.innerHTML = Array.from({ length: 80 }, () => { const s = 5 + Math.random() * 8; return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;--dx:${(Math.random() * 160 - 80).toFixed(0)}px;animation-duration:${(3 + Math.random() * 4).toFixed(1)}s;animation-delay:${(Math.random() * 2).toFixed(1)}s"></i>`; }).join('');
+  setTimeout(() => { box.innerHTML = ''; }, 9000);
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k !== undefined) return reveal(+b.dataset.k);
+  if (b.dataset.award !== undefined) return award(+b.dataset.award);
+  if (b.dataset.skin) { skin = b.dataset.skin; store.set('skin', skin); applySkin(); return; }
+  if (b.dataset.timer) return runTimer(+b.dataset.timer);
+  if (b.dataset.lshow !== undefined) { L.shown[+b.dataset.lshow] = true; renderLight(); return; }
+  if (b.dataset.close !== undefined) { const ov = b.closest('.ov'); if (ov.id === 'editOv') { saveEditor(); rounds = valid(); renderEditor(); } ov.hidden = true; return; }
+  if (b.dataset.del !== undefined) { saveEditor(); rounds.splice(+b.dataset.del, 1); store.set('rounds', rounds); renderEditor(); fillRoundOptions(); return; }
+  switch (b.id) {
+    case 'startBtn': return start();
+    case 'editBtn': return openEditor();
+    case 'strikeBtn': return strike();
+    case 'revealBtn': return revealRest();
+    case 'nextBtn': return next();
+    case 'toLight': return startLight();
+    case 'toEnd': case 'lDone': return finish();
+    case 'againBtn': show('setup'); return;
+    case 'lHide': L.hide = !L.hide; renderLight(); return;
+    case 'helpBtn': $('#helpOv').hidden = false; $('#helpOv button').focus(); return;
+    case 'soundBtn': muted = !muted; b.textContent = muted ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!muted)); return;
+    case 'fsBtn': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (err) {} return;
+    case 'edAdd': saveEditor(); rounds.push({ q: '', a: [] }); renderEditor(); const eds = document.querySelectorAll('#edList .ed'); eds[eds.length - 1].querySelector('input').focus(); return;
+    case 'edReset': if (b.dataset.armed) { rounds = clone(CONTENT.rounds); store.set('rounds', null); renderEditor(); fillRoundOptions(); b.textContent = 'Restore original questions'; delete b.dataset.armed; } else { b.dataset.armed = '1'; b.textContent = 'Click again to restore'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Restore original questions'; } }, 3000); } return;
+    case 'edCopy': { const t = $('#edCode'); try { navigator.clipboard.writeText(t.value).then(() => { $('#edMsg').textContent = 'Copied.'; }, () => { t.select(); $('#edMsg').textContent = 'Press Ctrl+C to copy.'; }); } catch (err) { t.select(); } return; }
+    case 'edLoad': try { const v = JSON.parse(decodeURIComponent(escape(atob($('#edCode').value.trim())))); if (!Array.isArray(v)) throw 0; rounds = v.filter(r => r && r.q && Array.isArray(r.a)); store.set('rounds', rounds); renderEditor(); fillRoundOptions(); $('#edMsg').textContent = `Loaded ${rounds.length} rounds.`; } catch (err) { $('#edMsg').textContent = "That code didn't work. Check you copied all of it."; } return;
+  }
+});
+document.addEventListener('input', e => { const i = e.target.closest('[data-said]'); if (i) L.said[+i.dataset.said][+i.dataset.q] = i.value; });
+document.addEventListener('change', e => {
+  const s = e.target.closest('#lgrid select'); if (s) { L.picks[+s.dataset.p][+s.dataset.q] = s.value; if (s.value && s.value !== 'x') sfx('ding'); else if (s.value === 'x') sfx('buzz'); updLight(); return; }
+  if (e.target.id === 'lSet' && L) { L.set = +e.target.value; L.picks = [[], []]; renderLight(); setTimer(20); }
+});
+$('#edList').addEventListener('change', saveEditor);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.querySelectorAll('.ov:not([hidden])').forEach(o => { if (o.id === 'editOv') saveEditor(); o.hidden = true; }); return; }
+  if ($('#round').hidden || e.target.closest('input,select,textarea') || !$('#helpOv').hidden || !$('#editOv').hidden) return;
+  if (/^[1-8]$/.test(e.key)) reveal(+e.key - 1);
+  else if (e.key === 'x' || e.key === 'X') strike();
+  else if (e.key === 'n' || e.key === 'N') next();
+});
+
+const savedTeams = store.get('teams');
+if (savedTeams) { $('#t0').value = savedTeams[0]; $('#t1').value = savedTeams[1]; }
+if (DEMO) {
+  const n = $('#demoNote'); n.hidden = false;
+  n.innerHTML = `Free demo with ${CONTENT.rounds.length} rounds and 1 Lightning Round. The full game has 25 rounds, 5 Lightning Rounds and a question editor. <a href="${SHOP_URL}">Get the full game</a>`;
+  $('#editBtn').textContent = 'Edit questions (full game)';
+}
+applySkin(); fillRoundOptions(); renderScores();
+}
+</script>
+</body>
+</html>

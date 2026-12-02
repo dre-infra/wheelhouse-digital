@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holiday Minute Challenges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: frantic, happy party countdown; loud on a TV, simple for the host
+   IDEA: a stadium countdown clock dressed for Christmas, with challenge cards like gift tags
+   PICTURE: the big ring timer and the challenge card fill the play screen; the card grid fills the board
+   COLOUR and TYPE: pine green field, candy red clock, snow white cards, gold accents; Titan One + Outfit
+   LAYOUT: top bar with scores; board of challenge cards; play screen card left, timer right */
+:root{--bg:#0e2b1f;--bg2:#1b4a36;--card:#fffaf0;--cardInk:#1d2a22;--red:#e23b3b;--gold:#ffcc4d;--ink:#fffaf0;--muted:#cfe4d6;--line:rgba(255,255,255,.22)}
+:root[data-skin=candy]{--bg:#5c0f17;--bg2:#8e1a26;--red:#ffffff;--gold:#ffd6dc;--muted:#ffd9de}
+:root[data-skin=midnight]{--bg:#141633;--bg2:#2a2d63;--red:#ff6b8b;--gold:#9fe3ff;--muted:#d6d9f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.5 Outfit,system-ui,sans-serif;background:radial-gradient(90% 70% at 50% 0%,var(--bg2),var(--bg) 70%);background-color:var(--bg);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:12px max(3vw,14px)}
+.brand{font:clamp(18px,2vw,24px)/1 'Titan One',sans-serif;color:var(--gold);background:none;border:0;padding:0}
+.scores{display:flex;flex-wrap:wrap;gap:8px}
+.sc{display:flex;align-items:baseline;gap:8px;padding:6px 12px;border-radius:10px;background:rgba(0,0,0,.28);border:1.5px solid var(--line)}
+.sc b{font-weight:800;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc span{font:22px/1 'Titan One',sans-serif;color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);font-weight:600}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.go{background:var(--gold);color:#2a1e00;border-color:var(--gold);font-weight:800}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red);font-weight:800}
+:root[data-skin=candy] .btn.red{color:#5c0f17}
+.btn.big{min-height:60px;padding:12px 28px;font-size:22px;border-radius:14px}
+.btn[disabled]{opacity:.35;cursor:default}
+.screen{padding:8px max(3vw,14px) 48px;max-width:1360px;margin:0 auto}
+.screen[hidden]{display:none}
+.demo{margin:0 auto 14px;max-width:900px;text-align:center;padding:10px 16px;border-radius:10px;background:rgba(0,0,0,.3);border:1.5px dashed var(--gold);font-size:16px}
+.demo a{color:var(--gold);font-weight:800}
+h1{font:clamp(38px,6vw,80px)/1 'Titan One',sans-serif;text-align:center;margin:10px 0 6px;color:var(--ink);text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.tag{text-align:center;color:var(--muted);margin:0 auto 22px;max-width:62ch}
+.setup{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:22px}
+@media(max-width:860px){.setup{grid-template-columns:1fr}}
+.panel{padding:18px;border-radius:16px;background:rgba(0,0,0,.24)}
+.panel h3{margin:0 0 10px;font-size:18px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.teams label{display:flex;gap:6px}
+.teams input{flex:1;min-height:44px;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:rgba(0,0,0,.3)}
+.teams button{width:44px;border-radius:9px;border:1.5px solid var(--line);background:transparent}
+label.f{display:grid;gap:6px;font-weight:600;font-size:16px}
+.f select{min-height:44px;padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:rgba(0,0,0,.3)}
+.f select option{color:#111}
+.skins{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.skins button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:9px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);font-weight:600;font-size:15px}
+.skins button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.skins i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{position:relative;display:grid;gap:8px;align-content:start;padding:16px 16px 14px;border-radius:14px;background:var(--card);color:var(--cardInk);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.card::before{content:"";position:absolute;top:12px;right:12px;width:14px;height:14px;border-radius:50%;border:3px solid var(--bg2);background:transparent}
+.card.played{opacity:.55}
+.card h4{margin:0;padding-right:26px;font:22px/1.1 'Titan One',sans-serif}
+.card p{margin:0;font-size:15px;color:#46564b}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e9efe9;color:#2b3b30}
+.tags span.done{background:#2f9e5b;color:#fff}
+.card .acts{display:flex;gap:8px;margin-top:4px}
+.card .acts button{min-height:42px;border-radius:9px;font-weight:800;font-size:15px;padding:6px 14px;border:0}
+.card .play{background:var(--red);color:#fff}
+:root[data-skin=candy] .card .play{background:#8e1a26}
+.card .star{background:#eef2ee;color:#2b3b30}
+.card .star[aria-pressed=true]{background:var(--gold);color:#2a1e00}
+:root[data-skin=candy] .card .star[aria-pressed=true],:root[data-skin=midnight] .card .star[aria-pressed=true]{background:#ffcc4d}
+.locked{display:grid;place-items:center;text-align:center;padding:16px;border-radius:14px;border:2px dashed var(--line);color:var(--muted);min-height:160px}
+.play-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.play-grid{grid-template-columns:1fr}}
+.big-card{padding:24px;border-radius:18px;background:var(--card);color:var(--cardInk);box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.big-card h2{margin:0 0 8px;font:clamp(32px,4.2vw,56px)/1.05 'Titan One',sans-serif;text-wrap:balance}
+.big-card h3{margin:16px 0 6px;font-size:15px;color:#5b6b60}
+.big-card p{margin:0;font-size:clamp(18px,1.8vw,22px)}
+.big-card ul{margin:0;padding-left:22px;font-size:clamp(17px,1.6vw,20px)}
+.goal{margin-top:16px;padding:12px 14px;border-radius:12px;background:#fff1c7;font-weight:800}
+.ring{position:relative;width:min(420px,80vw);aspect-ratio:1;margin:0 auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font:clamp(72px,10vw,140px)/1 'Titan One',sans-serif;color:var(--ink)}
+.ring.low .num{color:var(--red)}
+.ring.done .num{font-size:clamp(40px,5vw,70px);color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.award{margin-top:18px;padding:16px;border-radius:16px;background:rgba(0,0,0,.24);text-align:center}
+.award p{margin:0 0 10px;font-weight:800}
+.win{text-align:center}
+.win h2{font:clamp(40px,7vw,96px)/1.02 'Titan One',sans-serif;color:var(--gold);margin:20px 0 14px;text-wrap:balance}
+.rank{list-style:none;padding:0;margin:0 auto 24px;max-width:560px;display:grid;gap:8px}
+.rank li{display:flex;justify-content:space-between;padding:12px 18px;border-radius:12px;background:rgba(0,0,0,.3);font-weight:800;font-size:22px}
+.rank b{font-family:'Titan One',sans-serif;color:var(--gold);font-weight:400}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.box{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--cardInk);border-radius:18px;padding:24px}
+.box h2{margin:0 0 6px;font:30px/1.1 'Titan One',sans-serif}
+.box p,.box li{color:#46564b}
+.shop{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;columns:2}
+@media(max-width:600px){.shop{columns:1}}
+.shop li{break-inside:avoid;display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.shop input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:#2f9e5b}
+.shop small{display:block;color:#7a877e;font-size:13px}
+.box .btn{border-color:#c9d3cc;color:var(--cardInk)}
+.box .btn.go{color:#2a1e00}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear forwards}
+#snow i:nth-child(3n){background:var(--gold)}#snow i:nth-child(4n){background:var(--red)}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+@media print{body{background:#fff;color:#000}.bar,.screen,#snow,.noprint{display:none!important}#shopOv{position:static;background:none;display:block!important;padding:0}#shopOv .box{max-height:none;box-shadow:none;width:100%}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="brand" id="homeBtn">Minute Challenges</button>
+  <div class="scores" id="scores"></div>
+  <div class="tools">
+    <button class="btn" id="shopBtn">Shopping list</button>
+    <button class="btn" id="helpBtn">How to play</button>
+    <button class="btn" id="soundBtn" aria-pressed="true">Sound on</button>
+    <button class="btn" id="fsBtn">Full screen</button>
+  </div>
+</div>
+
+<section class="screen" id="board">
+  <div class="demo" id="demoNote" hidden></div>
+  <h1>Holiday <em>Minute</em> Challenges</h1>
+  <p class="tag">Quick, silly party challenges made from things you already have at home. Pick one, start the clock, and see which team wins.</p>
+  <div class="setup">
+    <div class="panel">
+      <h3>Teams</h3>
+      <div class="teams" id="teams"></div>
+      <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="addTeam">Add a team</button><button class="btn" id="resetScores">Reset scores</button></div>
+    </div>
+    <div class="panel">
+      <h3>Settings</h3>
+      <label class="f">Timer length<select id="secs"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select></label>
+      <div class="skins" id="skins"></div>
+    </div>
+  </div>
+  <div class="filters">
+    <div class="chips" id="chips"></div>
+    <div class="row"><button class="btn go" id="randBtn">Surprise me</button><button class="btn" id="endBtn">Crown the winner</button></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="screen" id="play" hidden>
+  <div class="play-grid">
+    <div class="big-card" id="cardBig"></div>
+    <div>
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="var(--red)" stroke-width="14" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="0"/></svg>
+        <div class="num" id="num" aria-live="polite">60</div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn red big" id="goBtn">Ready, set, go!</button>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+      <p class="tag" style="margin:8px 0 0;font-size:15px">Press Space to start or pause</p>
+      <div class="award"><p>Who won this one?</p><div class="row" id="awardBtns"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="backBtn">Back to challenges</button><button class="btn" id="nextRand">Next random challenge</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen win" id="end" hidden>
+  <h2 id="winner"></h2>
+  <ol class="rank" id="rank"></ol>
+  <div class="row"><button class="btn go" id="againBtn">Back to challenges</button></div>
+</section>
+
+<div class="ov" id="shopOv" hidden><div class="box">
+  <h2>Party shopping list</h2>
+  <p id="shopFor"></p>
+  <ul class="shop" id="shopList"></ul>
+  <div class="row noprint"><button class="btn go" id="printBtn">Print</button><button class="btn" id="copyShop">Copy list</button><button class="btn" data-close>Close</button><span id="shopMsg" role="status"></span></div>
+</div></div>
+
+<div class="ov" id="helpOv" hidden><div class="box">
+  <h2>How to play</h2>
+  <ol>
+    <li>Add your teams. Two to six teams works best.</li>
+    <li>Star the challenges you want to play, then open the Shopping list to see what to gather.</li>
+    <li>Pick a challenge (or press Surprise me). Read the card out loud and set up the supplies.</li>
+    <li>One player per team (or pairs, or the whole team, as the card says) gets ready. Press Ready, set, go!</li>
+    <li>When the buzzer goes, press the winning team's button to give them a point. Ties? Press both.</li>
+    <li>Play as many as you like, then press Crown the winner.</li>
+  </ol>
+  <p>Tip: connect the laptop to the TV with HDMI or screen casting, and press Full screen. Use the plus and minus buttons on the setup page to fix scores.</p>
+  <div class="row"><button class="btn go" data-close>Got it</button></div>
+</div></div>
+
+<div id="snow" aria-hidden="true"></div>
+
+<script>
+{
+const CONTENT = {"challenges": [{"name": "Ornament Tower", "supplies": ["10 shatterproof ornaments"], "how": "Stack the ornaments into a tower. It has to stand on its own for 3 seconds to count.", "goal": "Tallest standing tower when time runs out.", "players": 1, "prep": "none"}, {"name": "Snowball Launch", "supplies": ["Cotton balls", "A plastic spoon", "A bowl"], "how": "Put the bowl about 6 feet away. Load a cotton ball on the spoon and flick it into the bowl. Keep launching.", "goal": "Most snowballs in the bowl.", "players": 1, "prep": "none"}, {"name": "Bow Head", "supplies": ["20 stick-on gift bows per team"], "how": "One teammate sits in a chair. The other sticks as many bows as possible on their head, hair and face. Bows that fall off don't count.", "goal": "Most bows still stuck on at the buzzer.", "players": 2, "prep": "none"}, {"name": "Cup Tree", "supplies": ["15 plastic cups"], "how": "Stack the cups into a pyramid tree (5, 4, 3, 2, 1). Then un-stack it back into one tall stack.", "goal": "First to build and un-stack.", "players": 1, "prep": "none"}]};
+const DEMO = true;
+const SHOP_URL = "https://dre-infra.github.io/wheelhouse-digital/";
+const SKINS = [["pine", "Pine", "#1b4a36", "#e23b3b"], ["candy", "Candy cane", "#8e1a26", "#ffffff"], ["midnight", "Midnight", "#2a2d63", "#ff6b8b"]];
+const PLAYERS = { 1: 'One player per team', 2: 'Pairs', 3: 'Whole team' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('hmc:' + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('hmc:' + k, JSON.stringify(v)); } catch (e) {} } };
+const CH = CONTENT.challenges;
+const key = c => c.name;
+let st = Object.assign({ teams: ['Team Jingle', 'Team Tinsel'], scores: [0, 0], played: [], starred: [], filter: 'all', skin: 'pine', secs: 60 }, store.get('state') || {});
+if (st.scores.length !== st.teams.length) st.scores = st.teams.map((t, i) => st.scores[i] || 0);
+const save = () => store.set('state', st);
+
+// ---------- sound ----------
+let ac = null, muted = false;
+function tone(f, t0, d, type, g) {
+  const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + t0;
+  o.type = type || 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(g || .15, t); v.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + d + .05);
+}
+function sfx(k) {
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume();
+    if (k === 'go') { tone(523, 0, .15); tone(523, .3, .15); tone(1047, .6, .5); }
+    if (k === 'tick') tone(1100, 0, .06, 'square', .05);
+    if (k === 'buzz') { tone(130, 0, 1.2, 'sawtooth', .13); tone(137, 0, 1.2, 'square', .05); }
+    if (k === 'point') [659, 784, 1047].forEach((f, i) => tone(f, i * .08, .3));
+    if (k === 'win') [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, .45));
+  } catch (e) {}
+}
+function snow() {
+  const box = $('#snow');
+  box.innerHTML = Array.from({ length: 80 }, () => { const s = 5 + Math.random() * 8; return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;--dx:${(Math.random() * 160 - 80).toFixed(0)}px;animation-duration:${(3 + Math.random() * 4).toFixed(1)}s;animation-delay:${(Math.random() * 2).toFixed(1)}s"></i>`; }).join('');
+  setTimeout(() => { box.innerHTML = ''; }, 9000);
+}
+
+// ---------- board ----------
+function show(id) { ['board', 'play', 'end'].forEach(s => { $('#' + s).hidden = s !== id; }); window.scrollTo(0, 0); }
+function renderScores() {
+  $('#scores').innerHTML = st.teams.map((t, i) => `<div class="sc"><b>${esc(t || 'Team ' + (i + 1))}</b><span>${st.scores[i]}</span></div>`).join('');
+}
+function renderTeams() {
+  $('#teams').innerHTML = st.teams.map((t, i) => `<label><input data-team="${i}" maxlength="20" value="${esc(t)}" aria-label="Team ${i + 1} name">
+    <button type="button" data-adj="${i}" data-d="-1" aria-label="Minus one point">−</button><button type="button" data-adj="${i}" data-d="1" aria-label="Plus one point">+</button>
+    ${st.teams.length > 2 ? `<button type="button" data-rm="${i}" aria-label="Remove team">×</button>` : ''}</label>`).join('');
+  $('#addTeam').disabled = st.teams.length >= 6;
+}
+function applySkin() {
+  document.documentElement.dataset.skin = st.skin;
+  $('#skins').innerHTML = SKINS.map(s => `<button type="button" data-skin="${s[0]}" aria-pressed="${s[0] === st.skin}"><i style="background:${s[2]}"></i><i style="background:${s[3]}"></i>${s[1]}</button>`).join('');
+}
+const FILTERS = [['all', 'All'], ['starred', 'Starred'], ['fresh', 'Not played yet'], ['easy', 'No setup'], ['solo', 'One per team'], ['team', 'Whole team']];
+function visible() {
+  return CH.filter(c => st.filter === 'all' || (st.filter === 'starred' && st.starred.includes(key(c))) || (st.filter === 'fresh' && !st.played.includes(key(c)))
+    || (st.filter === 'easy' && c.prep === 'none') || (st.filter === 'solo' && c.players === 1) || (st.filter === 'team' && c.players === 3));
+}
+function renderBoard() {
+  $('#chips').innerHTML = FILTERS.map(f => `<button data-filter="${f[0]}" aria-pressed="${st.filter === f[0]}">${f[1]}${f[0] === 'starred' ? ` (${st.starred.length})` : ''}</button>`).join('');
+  const list = visible();
+  $('#cards').innerHTML = list.map(c => { const i = CH.indexOf(c), done = st.played.includes(key(c)), star = st.starred.includes(key(c)); return `<div class="card${done ? ' played' : ''}">
+    <h4>${esc(c.name)}</h4>
+    <div class="tags"><span>${PLAYERS[c.players]}</span><span>${c.prep === 'none' ? 'No setup' : 'A little setup'}</span>${done ? '<span class="done">Played</span>' : ''}</div>
+    <p>${esc(c.supplies.join(' · '))}</p>
+    <div class="acts"><button class="play" data-play="${i}">Play</button><button class="star" data-star="${i}" aria-pressed="${star}">${star ? 'Starred' : 'Star it'}</button></div></div>`; }).join('')
+    + (DEMO ? `<div class="locked"><div><b>+20 more challenges</b><br>in the full game. <a href="${SHOP_URL}" style="color:var(--gold)">Get it here</a></div></div>` : '')
+    + (!list.length ? '<p class="tag">Nothing here yet. Try another filter.</p>' : '');
+}
+
+// ---------- play ----------
+let cur = -1, T = { left: 60, h: null, total: 60 };
+function openChallenge(i) {
+  cur = i; const c = CH[i];
+  $('#cardBig').innerHTML = `<h2>${esc(c.name)}</h2><div class="tags"><span>${PLAYERS[c.players]}</span><span>${c.prep === 'none' ? 'No setup' : 'A little setup'}</span></div>
+    <h3>You need</h3><ul>${c.supplies.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    <h3>How to play</h3><p>${esc(c.how)}</p><div class="goal">To win: ${esc(c.goal)}</div>`;
+  $('#awardBtns').innerHTML = st.teams.map((t, k) => `<button class="btn go" data-award="${k}">${esc(t || 'Team ' + (k + 1))}</button>`).join('');
+  resetTimer(); show('play');
+}
+function drawTimer() {
+  const f = T.left / T.total;
+  $('#arc').setAttribute('stroke-dashoffset', String(552.9 * (1 - f)));
+  $('#num').textContent = T.left > 0 ? T.left : "Time's up!";
+  $('#ring').classList.toggle('low', T.left <= 10 && T.left > 0);
+  $('#ring').classList.toggle('done', T.left <= 0);
+}
+function resetTimer() { if (T.h) clearInterval(T.h); T.h = null; T.total = T.left = st.secs; $('#goBtn').textContent = 'Ready, set, go!'; drawTimer(); }
+function toggleTimer() {
+  if (T.h) { clearInterval(T.h); T.h = null; $('#goBtn').textContent = 'Resume'; return; }
+  if (T.left <= 0) resetTimer();
+  const begin = () => {
+    $('#goBtn').textContent = 'Pause';
+    T.h = setInterval(() => {
+      T.left--; drawTimer();
+      if (T.left <= 10 && T.left > 0) sfx('tick');
+      if (T.left <= 0) { clearInterval(T.h); T.h = null; sfx('buzz'); $('#goBtn').textContent = 'Run it again'; }
+    }, 1000);
+  };
+  if (T.left === T.total) { sfx('go'); $('#goBtn').textContent = 'Get set…'; setTimeout(begin, 900); } else begin();
+}
+function award(k) {
+  st.scores[k]++; if (!st.played.includes(key(CH[cur]))) st.played.push(key(CH[cur])); save();
+  sfx('point'); renderScores();
+  const b = document.querySelector(`[data-award="${k}"]`); if (b) { b.textContent = `${st.teams[k]} +1`; b.disabled = true; }
+}
+function randomChallenge() {
+  const pool = CH.map((c, i) => i).filter(i => !st.played.includes(key(CH[i])) && i !== cur && (st.filter !== 'starred' || st.starred.includes(key(CH[i]))));
+  const from = pool.length ? pool : CH.map((c, i) => i).filter(i => i !== cur);
+  if (!from.length) return; openChallenge(from[Math.floor(Math.random() * from.length)]);
+}
+function finish() {
+  const o = st.teams.map((t, i) => ({ t: t || 'Team ' + (i + 1), s: st.scores[i] })).sort((a, b) => b.s - a.s);
+  const top = o.filter(x => x.s === o[0].s);
+  $('#winner').textContent = top.length > 1 ? `${top.map(x => x.t).join(' & ')} tie!` : `${o[0].t} win!`;
+  $('#rank').innerHTML = o.map(x => `<li><span>${esc(x.t)}</span><b>${x.s}</b></li>`).join('');
+  show('end'); sfx('win'); snow();
+}
+
+// ---------- shopping list ----------
+function shopping() {
+  const picks = st.starred.length ? CH.filter(c => st.starred.includes(key(c))) : CH;
+  $('#shopFor').textContent = st.starred.length ? `Everything you need for your ${picks.length} starred challenges.` : 'Everything you need for all challenges. Star a few to get a shorter list.';
+  $('#shopList').innerHTML = picks.flatMap(c => c.supplies.filter(s => !/^The song list/.test(s)).map(s => `<li><input type="checkbox" aria-label="${esc(s)}"><span>${esc(s)}<small>${esc(c.name)}</small></span></li>`)).join('');
+  $('#shopOv').hidden = false;
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.play !== undefined) return openChallenge(+b.dataset.play);
+  if (b.dataset.star !== undefined) { const k = key(CH[+b.dataset.star]); st.starred = st.starred.includes(k) ? st.starred.filter(x => x !== k) : st.starred.concat(k); save(); renderBoard(); return; }
+  if (b.dataset.filter) { st.filter = b.dataset.filter; save(); renderBoard(); return; }
+  if (b.dataset.skin) { st.skin = b.dataset.skin; save(); applySkin(); return; }
+  if (b.dataset.award !== undefined) return award(+b.dataset.award);
+  if (b.dataset.adj !== undefined) { st.scores[+b.dataset.adj] += +b.dataset.d; save(); renderScores(); return; }
+  if (b.dataset.rm !== undefined) { const i = +b.dataset.rm; st.teams.splice(i, 1); st.scores.splice(i, 1); save(); renderTeams(); renderScores(); return; }
+  if (b.dataset.close !== undefined) { b.closest('.ov').hidden = true; return; }
+  switch (b.id) {
+    case 'homeBtn': case 'backBtn': case 'againBtn': resetTimer(); renderBoard(); show('board'); return;
+    case 'addTeam': if (st.teams.length < 6) { st.teams.push('Team ' + (st.teams.length + 1)); st.scores.push(0); save(); renderTeams(); renderScores(); } return;
+    case 'resetScores': if (b.dataset.armed) { st.scores = st.teams.map(() => 0); st.played = []; save(); renderScores(); renderBoard(); b.textContent = 'Reset scores'; delete b.dataset.armed; } else { b.dataset.armed = 1; b.textContent = 'Click again to reset'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Reset scores'; }, 3000); } return;
+    case 'randBtn': case 'nextRand': return randomChallenge();
+    case 'endBtn': return finish();
+    case 'goBtn': return toggleTimer();
+    case 'resetBtn': return resetTimer();
+    case 'shopBtn': return shopping();
+    case 'printBtn': try { window.print(); } catch (err) { $('#shopMsg').textContent = 'Printing is blocked here. Use Copy list instead.'; } return;
+    case 'copyShop': { const t = [...document.querySelectorAll('#shopList li span')].map(s => '- ' + s.firstChild.textContent).join('\n'); try { navigator.clipboard.writeText(t).then(() => { $('#shopMsg').textContent = 'Copied.'; }, () => { $('#shopMsg').textContent = 'Copy was blocked.'; }); } catch (err) {} return; }
+    case 'helpBtn': $('#helpOv').hidden = false; $('#helpOv button').focus(); return;
+    case 'soundBtn': muted = !muted; b.textContent = muted ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!muted)); return;
+    case 'fsBtn': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (err) {} return;
+  }
+});
+document.addEventListener('input', e => { const t = e.target.closest('[data-team]'); if (t) { st.teams[+t.dataset.team] = t.value; save(); renderScores(); } });
+document.addEventListener('change', e => { if (e.target.id === 'secs') { st.secs = +e.target.value; save(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.querySelectorAll('.ov:not([hidden])').forEach(o => { o.hidden = true; }); return; }
+  if (e.target.closest('input,select') || document.querySelector('.ov:not([hidden])')) return;
+  if (e.key === ' ' && !$('#play').hidden) { e.preventDefault(); toggleTimer(); }
+});
+
+if (DEMO) { const n = $('#demoNote'); n.hidden = false; n.innerHTML = `Free demo with ${CH.length} challenges. The full game has 24 challenges plus the party shopping list. <a href="${SHOP_URL}">Get the full game</a>`; }
+st.starred = st.starred.filter(k => CH.some(c => key(c) === k)); st.played = st.played.filter(k => CH.some(c => key(c) === k));
+$('#secs').value = String(st.secs);
+applySkin(); renderTeams(); renderScores(); renderBoard();
+}
+</script>
+</body>
+</html>
