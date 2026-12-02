@@ -67,6 +67,8 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:16px}
 .para{font-size:clamp(20px,2.3vw,30px);line-height:1.5;margin:0 0 18px;padding:14px 18px;border-radius:14px;opacity:.38;transition:opacity .3s,background .3s}
 .para.cur{opacity:1;background:rgba(0,0,0,.25)}
 .para .w.now{background:rgba(255,255,255,.18);border-radius:4px}
+.para .L.now{background:var(--L)}.para .R.now{background:var(--R)}
+.para .L.now,.para .R.now{box-shadow:0 0 0 4px var(--ink)}
 .para .L,.para .R{font-family:'Lilita One',sans-serif;letter-spacing:.02em;padding:0 4px;border-radius:6px;cursor:pointer}
 .para .L{color:#2b0a04;background:var(--L)}.para .R{color:#2b1d00;background:var(--R)}
 .sticky{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,var(--bg) 35%)}
